@@ -628,6 +628,9 @@ varying vec3 vW;
 varying vec2 vUv;
 void main() {
   vec3 n = normalize(vNw);
+  // Flip the normal on back faces so the underside of every glass ribbon is
+  // shaded and textured from both sides (no invisible backside).
+  if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(cameraPosition - vW);
   float ndv = clamp(dot(n, v), 0.0, 1.0);
   float fres = pow(1.0 - ndv, 2.3);
@@ -764,7 +767,7 @@ function makeGlassMaterial(theme, kind) {
       uFogDensity: { value: theme.fogDensity },
       uKind: { value: isRamp ? 1 : 0 },
     },
-    transparent: true, depthWrite: false, side: THREE.FrontSide, fog: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
   });
 }
 
