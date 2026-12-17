@@ -202,10 +202,13 @@ function frameAt(t) {
 function radiusAt(t) {
   return Math.max(0.012, BANANA.rMax * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(clamp(t, 0, 1), 0.94))), 0.43));
 }
-function makeBananaGeometry(radialScale = 1) {
+function makeBananaGeometry(radialScale = 1, tStart = 0, tEnd = 1) {
   const N = 72, M = 30;
   const pos = [], uv = [], idx = [];
-  for (let i = 0; i <= N; i++) {
+  const i0 = Math.max(0, Math.floor(tStart * N));
+  const i1 = Math.min(N, Math.ceil(tEnd * N));
+  const rings = i1 - i0;
+  for (let i = i0; i <= i1; i++) {
     const t = i / N;
     const fr = frameAt(t);
     const r = radiusAt(t) * radialScale;
@@ -217,21 +220,23 @@ function makeBananaGeometry(radialScale = 1) {
       uv.push(t, k / M);
     }
   }
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < rings; i++) {
     for (let k = 0; k < M; k++) {
       const a = i * M + k, b = i * M + ((k + 1) % M);
       const c = (i + 1) * M + k, d = (i + 1) * M + ((k + 1) % M);
       idx.push(a, c, b, b, c, d);
     }
   }
-  const startCap = pos.length / 3;
-  pos.push(BANANA.p0[0], BANANA.p0[1], 0); uv.push(0.004, 0.5);
-  const endCap = pos.length / 3;
-  pos.push(BANANA.p2[0], BANANA.p2[1], 0); uv.push(0.996, 0.5);
-  for (let k = 0; k < M; k++) {
-    const k2 = (k + 1) % M;
-    idx.push(startCap, k2, k);
-    idx.push(endCap, N * M + k, N * M + k2);
+  if (i0 === 0) {
+    const startCap = pos.length / 3;
+    pos.push(BANANA.p0[0], BANANA.p0[1], 0); uv.push(0.004, 0.5);
+    for (let k = 0; k < M; k++) idx.push(startCap, ((k + 1) % M), k);
+  }
+  if (i1 === N) {
+    const endCap = pos.length / 3;
+    pos.push(BANANA.p2[0], BANANA.p2[1], 0); uv.push(0.996, 0.5);
+    const off = rings * M;
+    for (let k = 0; k < M; k++) idx.push(endCap, off + k, off + ((k + 1) % M));
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -266,25 +271,77 @@ function sweepTube(points, radii, segments = 14, radial = 10) {
   return { geo, curve, frames };
 }
 
-function makePeelGeometry(side = 1) {
-  // A curved petal strip that hangs from the peel pivot and curls outward.
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.062, 0.015);
-  shape.bezierCurveTo(-0.1, -0.09, -0.085, -0.24, -0.028, -0.39);
-  shape.quadraticCurveTo(0, -0.435, 0.028, -0.39);
-  shape.bezierCurveTo(0.085, -0.24, 0.1, -0.09, 0.062, 0.015);
-  shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 18 });
-  geo.translate(0, 0, -0.006);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const xx = p.getX(i), yy = p.getY(i);
-    const t = clamp(-yy / 0.42, 0, 1);
-    p.setZ(i, p.getZ(i) + side * 0.075 * t * t + 0.012 * Math.sin(t * 4.0));
-    p.setX(i, xx * (1.0 - 0.22 * t));
+/**
+ * A real peel strip that hugs the exposed flesh when closed and folds outward
+ * into an open peel. Two vertex positions are stored per vertex so the peel
+ * can morph smoothly without ever clipping through the banana.
+ */
+function makePeelStrip(angle) {
+  const SEG = 10, COLS = 3;
+  const tAnchor = 0.80, spanT = 0.48;
+  const fa = frameAt(tAnchor);
+  const ra = radiusAt(tAnchor);
+  const cosA = Math.cos(angle), sinA = Math.sin(angle);
+  // Anchor surface point and outward radial direction at the peel root.
+  const e1a = [fa.nx, fa.ny, 0];
+  const pA = [fa.px + e1a[0] * cosA * ra, fa.py + e1a[1] * cosA * ra, sinA * ra * 0.84];
+  let rA = [e1a[0] * cosA, e1a[1] * cosA, 0.84 * sinA];
+  const rAl = Math.hypot(...rA) || 1; rA = rA.map((v) => v / rAl);
+  let wA = [-e1a[0] * sinA, -e1a[1] * sinA, 0.84 * cosA];
+  const wAl = Math.hypot(...wA) || 1; wA = wA.map((v) => v / wAl);
+  const T = [fa.tx, fa.ty, 0];
+  const L = 0.50;
+  const maxHalfW = 0.034;
+  const closed = [], open = [], uv = [], idx = [];
+  for (let i = 0; i <= SEG; i++) {
+    const s = i / SEG;
+    const t = Math.max(0.02, tAnchor - s * spanT - 0.02 * s * s);
+    const fr = frameAt(t);
+    const e1 = [fr.nx, fr.ny, 0];
+    const rSurf = radiusAt(t) + 0.014;
+    const cC = [
+      fr.px + e1[0] * cosA * rSurf,
+      fr.py + e1[1] * cosA * rSurf,
+      sinA * rSurf * 0.84,
+    ];
+    let wC = [-e1[0] * sinA, -e1[1] * sinA, 0.84 * cosA];
+    const wCl = Math.hypot(...wC) || 1; wC = wC.map((v) => v / wCl);
+    const flare = 0.04 * s + 0.15 * Math.pow(s, 1.9);
+    const rOpen = 0.014 + flare;
+    const cO = [
+      pA[0] + rA[0] * rOpen - T[0] * L * s,
+      pA[1] + rA[1] * rOpen - T[1] * L * s,
+      pA[2] + rA[2] * rOpen,
+    ];
+    const halfW = maxHalfW * (1 - 0.22 * Math.pow(s, 1.5));
+    for (let j = 0; j < COLS; j++) {
+      const u = j - 1; // -1, 0, +1
+      const cup = (j === 1 ? 0.004 : 0);
+      closed.push(
+        cC[0] + wC[0] * halfW * u + e1[0] * cosA * cup,
+        cC[1] + wC[1] * halfW * u + e1[1] * cosA * cup,
+        cC[2] + wC[2] * halfW * u + 0.84 * sinA * cup,
+      );
+      open.push(
+        cO[0] + wA[0] * halfW * u + rA[0] * cup,
+        cO[1] + wA[1] * halfW * u + rA[1] * cup,
+        cO[2] + wA[2] * halfW * u + rA[2] * cup,
+      );
+      uv.push(u * 0.5 + 0.5, s);
+    }
   }
+  for (let i = 0; i < SEG; i++) {
+    for (let j = 0; j < COLS - 1; j++) {
+      const a = i * COLS + j, b = a + 1, c = (i + 1) * COLS + j, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(closed.slice(), 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
   geo.computeVertexNormals();
-  return geo;
+  return { geo, closed, open };
 }
 
 export function createWeapon(renderer) {
@@ -312,7 +369,7 @@ export function createWeapon(renderer) {
   const skinMat = new THREE.MeshPhysicalMaterial({
     map: bananaTex, color: '#fff0b4', roughness: 0.3, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.11,
     sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ffe27a'),
-    specularIntensity: 1.0, envMap: envCube, envMapIntensity: 0.8,
+    specularIntensity: 1.0, envMap: envCube, envMapIntensity: 0.8, side: THREE.DoubleSide,
   });
   const fleshMat = new THREE.MeshPhysicalMaterial({
     map: fleshTex, roughness: 0.46, metalness: 0.0, clearcoat: 0.45, clearcoatRoughness: 0.28,
@@ -353,7 +410,14 @@ export function createWeapon(renderer) {
 
   const skin = new THREE.Mesh(makeBananaGeometry(1), skinMat);
   banana.add(skin);
-  const flesh = new THREE.Mesh(makeBananaGeometry(1.032), fleshMat);
+  // When peeled, the whole skin hides and these two end caps + inner flesh show.
+  const skinTop = new THREE.Mesh(makeBananaGeometry(1, 0.78, 1), skinMat);
+  skinTop.visible = false;
+  banana.add(skinTop);
+  const skinBottom = new THREE.Mesh(makeBananaGeometry(1, 0, 0.18), skinMat);
+  skinBottom.visible = false;
+  banana.add(skinBottom);
+  const flesh = new THREE.Mesh(makeBananaGeometry(0.972), fleshMat);
   flesh.visible = false;
   banana.add(flesh);
 
@@ -420,29 +484,15 @@ export function createWeapon(renderer) {
   sticker.renderOrder = 8;
   banana.add(sticker);
 
-  // Peel flaps (appear only when peeled)
+  // Peel strips (closed hugging the flesh, folded outward when peeled)
   const peels = [];
-  const peelGeoA = makePeelGeometry(1), peelGeoB = makePeelGeometry(-1);
-  const peelDefs = [
-    { t: 0.6, off: 0.025, rotZ: -1.42, rotX: 0.28, rotY: 0.18, side: 1 },
-    { t: 0.56, off: -0.03, rotZ: 1.3, rotX: 0.34, rotY: -0.22, side: 1 },
-    { t: 0.66, off: 0.0, rotZ: 0.12, rotX: -1.32, rotY: 0.12, side: -1 },
-  ];
-  for (const d of peelDefs) {
-    const f = frameAt(d.t);
-    const pivot = new THREE.Group();
-    pivot.position.set(f.px + f.nx * d.off, f.py + f.ny * d.off, 0.03 * d.side);
-    const geo = d.side > 0 ? peelGeoA : peelGeoB;
-    const outer = new THREE.Mesh(geo, peelMat);
-    pivot.add(outer);
-    const inner = new THREE.Mesh(geo, peelInnerMat);
-    inner.scale.set(0.82, 0.95, 1.0);
-    inner.position.set(0, -0.008, 0.007);
-    pivot.add(inner);
-    pivot.userData = d;
-    pivot.visible = false;
-    banana.add(pivot);
-    peels.push(pivot);
+  for (const angle of [0.25, 1.5, 2.75, 4.0, 5.25]) {
+    const strip = makePeelStrip(angle);
+    const mesh = new THREE.Mesh(strip.geo, peelMat);
+    mesh.visible = false;
+    mesh.renderOrder = 7;
+    banana.add(mesh);
+    peels.push({ mesh, closed: strip.closed, open: strip.open });
   }
 
   // The banana floats on its own — no arm, hand or glove.
@@ -503,19 +553,23 @@ export function createWeapon(renderer) {
     if (anim.rocket < 1) anim.rocket = Math.min(1, anim.rocket + dt / anim.rocketDur);
     anim.peel += ((anim.peeled ? 1 : 0) - anim.peel) * Math.min(1, dt * 7);
 
-    // Peel visuals: skin swaps to juicy flesh, creamy peel flaps curl open
+    // Peel visuals: the middle of the skin opens to show inner flesh while
+    // the stem/tip caps stay yellow and the peel strips fold outward.
     const peeledNow = anim.peel > 0.42;
     skin.visible = !peeledNow;
+    skinTop.visible = peeledNow;
+    skinBottom.visible = peeledNow;
     flesh.visible = peeledNow;
-    for (const pivot of peels) {
-      const d = pivot.userData;
+    for (const peel of peels) {
       const vis = anim.peel > 0.02;
-      pivot.visible = vis;
+      peel.mesh.visible = vis;
       if (!vis) continue;
-      const e = smooth(anim.peel);
-      pivot.scale.setScalar(0.4 + e * 0.6);
-      pivot.rotation.z = d.rotZ * e; pivot.rotation.x = d.rotX * e; pivot.rotation.y = d.rotY * e;
-      pivot.position.z = (0.03 + 0.04 * e) * d.side;
+      const e = smooth(clamp((anim.peel - 0.04) / 0.96, 0, 1));
+      const attr = peel.mesh.geometry.attributes.position;
+      const arr = attr.array, c = peel.closed, o = peel.open;
+      for (let k = 0; k < arr.length; k++) arr[k] = c[k] + (o[k] - c[k]) * e;
+      attr.needsUpdate = true;
+      peel.mesh.geometry.computeVertexNormals();
     }
     let peelSquash = 0;
     if (anim.peel > 0.03 && anim.peel < 0.97) peelSquash = Math.sin(anim.peel * Math.PI) * 0.032;
