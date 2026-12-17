@@ -151,14 +151,14 @@ function makeFleshTexture() {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, '#f6e7b4'); g.addColorStop(0.06, '#fff5d2'); g.addColorStop(0.5, '#fff7dc'); g.addColorStop(0.93, '#fff2c8'); g.addColorStop(1, '#ecd9a2');
+  g.addColorStop(0, '#f5e9cd'); g.addColorStop(0.06, '#fffbf0'); g.addColorStop(0.5, '#fffef7'); g.addColorStop(0.93, '#fbf4e2'); g.addColorStop(1, '#ecdcba');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   // soft longitudinal fibres
   let seed = 311;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = 0; i < 160; i++) {
     const yy = rnd() * H; const xx = 30 + rnd() * (W - 60);
-    x.strokeStyle = rnd() > 0.5 ? 'rgba(214,188,124,0.22)' : 'rgba(255,255,240,0.3)';
+    x.strokeStyle = rnd() > 0.5 ? 'rgba(205,184,140,0.2)' : 'rgba(255,255,250,0.35)';
     x.lineWidth = 1 + rnd() * 2;
     x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 30 + rnd() * 80, yy + (rnd() - 0.5) * 3); x.stroke();
   }
@@ -278,62 +278,47 @@ function sweepTube(points, radii, segments = 14, radial = 10) {
 }
 
 /**
- * A real peel strip that hugs the exposed flesh when closed and folds outward
- * into an open peel. Two vertex positions are stored per vertex so the peel
- * can morph smoothly without ever clipping through the banana.
+ * A yellow peel petal attached at the rim of the remaining bottom skin.
+ * At rest it folds down over the outside of the bottom half of the banana;
+ * jiggle physics bends it around its root without clipping into the skin.
  */
 function makePeelStrip(angle) {
-  const SEG = 10, COLS = 3;
-  const tAnchor = 0.80, spanT = 0.51;
+  const SEG = 12, COLS = 5;
+  const tAnchor = 0.54, spanT = 0.43;
+  const maxHalfAng = 0.43;
   const fa = frameAt(tAnchor);
-  const ra = radiusAt(tAnchor);
   const cosA = Math.cos(angle), sinA = Math.sin(angle);
-  // Anchor surface point and outward radial direction at the peel root.
-  const e1a = [fa.nx, fa.ny, 0];
-  const pA = [fa.px + e1a[0] * cosA * ra, fa.py + e1a[1] * cosA * ra, sinA * ra * 0.84];
-  let rA = [e1a[0] * cosA, e1a[1] * cosA, 0.84 * sinA];
-  const rAl = Math.hypot(...rA) || 1; rA = rA.map((v) => v / rAl);
-  let wA = [-e1a[0] * sinA, -e1a[1] * sinA, 0.84 * cosA];
-  const wAl = Math.hypot(...wA) || 1; wA = wA.map((v) => v / wAl);
-  const T = [fa.tx, fa.ty, 0];
-  const L = 0.50;
-  const maxHalfW = 0.029;
-  const closed = [], open = [], uv = [], idx = [];
+  let radial = [fa.nx * cosA, fa.ny * cosA, 0.84 * sinA];
+  const rl = Math.hypot(...radial) || 1; radial = radial.map((v) => v / rl);
+  let hinge = [-fa.nx * sinA, -fa.ny * sinA, 0.84 * cosA];
+  const hl = Math.hypot(...hinge) || 1;
+  hinge = hinge.map((v) => -v / hl); // positive rotation around this axis curls outward
+  const rRoot = radiusAt(tAnchor) * 1.035 + 0.030;
+  const anchor = [
+    fa.px + fa.nx * cosA * rRoot,
+    fa.py + fa.ny * cosA * rRoot,
+    sinA * rRoot * 0.84,
+  ];
+  const outer = [], inner = [], uv = [], idx = [], sVals = [];
   for (let i = 0; i <= SEG; i++) {
     const s = i / SEG;
-    const t = Math.max(0.02, tAnchor - s * spanT - 0.02 * s * s);
+    const t = Math.max(0.05, tAnchor - s * spanT);
     const fr = frameAt(t);
-    const e1 = [fr.nx, fr.ny, 0];
-    const rSurf = radiusAt(t) + 0.014;
-    const cC = [
-      fr.px + e1[0] * cosA * rSurf,
-      fr.py + e1[1] * cosA * rSurf,
-      sinA * rSurf * 0.84,
-    ];
-    let wC = [-e1[0] * sinA, -e1[1] * sinA, 0.84 * cosA];
-    const wCl = Math.hypot(...wC) || 1; wC = wC.map((v) => v / wCl);
-    const flare = 0.04 * s + 0.15 * Math.pow(s, 1.9);
-    const rOpen = 0.014 + flare;
-    const cO = [
-      pA[0] + rA[0] * rOpen - T[0] * L * s,
-      pA[1] + rA[1] * rOpen - T[1] * L * s,
-      pA[2] + rA[2] * rOpen,
-    ];
-    const halfW = maxHalfW * (1 - 0.22 * Math.pow(s, 1.5));
+    const rBase = radiusAt(t);
+    const lift = 0.030 + 0.05 * Math.pow(s, 2.0);
+    const halfAng = maxHalfAng * (1 - 0.5 * Math.pow(s, 1.5));
     for (let j = 0; j < COLS; j++) {
-      const u = j - 1; // -1, 0, +1
-      const cup = (j === 1 ? 0.004 : 0);
-      closed.push(
-        cC[0] + wC[0] * halfW * u + e1[0] * cosA * cup,
-        cC[1] + wC[1] * halfW * u + e1[1] * cosA * cup,
-        cC[2] + wC[2] * halfW * u + 0.84 * sinA * cup,
-      );
-      open.push(
-        cO[0] + wA[0] * halfW * u + rA[0] * cup,
-        cO[1] + wA[1] * halfW * u + rA[1] * cup,
-        cO[2] + wA[2] * halfW * u + rA[2] * cup,
-      );
-      uv.push(u * 0.5 + 0.5, s);
+      const u = j / (COLS - 1) - 0.5; // -0.5 .. 0.5 across the strip
+      const ang = angle + u * 2 * halfAng;
+      const ea = [fr.nx, fr.ny, 0];
+      const c = Math.cos(ang), sn = Math.sin(ang);
+      const cup = 1 - 0.34 * (u * 2) * (u * 2);
+      const rSurf = rBase * 1.035 + lift * cup;
+      outer.push(fr.px + ea[0] * c * rSurf, fr.py + ea[1] * c * rSurf, sn * rSurf * 0.84);
+      const rIn = rSurf - 0.006;
+      inner.push(fr.px + ea[0] * c * rIn, fr.py + ea[1] * c * rIn, sn * rIn * 0.84);
+      uv.push(t, ((ang / TAU) % 1 + 1) % 1);
+      sVals.push(s);
     }
   }
   for (let i = 0; i < SEG; i++) {
@@ -342,12 +327,20 @@ function makePeelStrip(angle) {
       idx.push(a, c, b, b, c, d);
     }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(closed.slice(), 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return { geo, closed, open };
+  const makeGeo = (arr) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(arr.slice(), 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv.slice(), 2));
+    geo.setIndex(idx.slice());
+    geo.computeVertexNormals();
+    return geo;
+  };
+  return {
+    outerGeo: makeGeo(outer), innerGeo: makeGeo(inner),
+    restOuter: new Float32Array(outer), restInner: new Float32Array(inner),
+    sVals: new Float32Array(sVals), anchor, hinge, radial,
+    phase: angle * 1.9,
+  };
 }
 
 export function createWeapon(renderer) {
@@ -383,12 +376,12 @@ export function createWeapon(renderer) {
     envMap: envCube, envMapIntensity: 0.95,
   });
   const peelMat = new THREE.MeshPhysicalMaterial({
-    color: '#ffd63a', roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.16,
-    side: THREE.DoubleSide, envMap: envCube, envMapIntensity: 1.05,
-    sheen: 0.25, sheenColor: new THREE.Color('#fff0a0'),
+    map: bananaTex, color: '#fff0b4', roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.14,
+    side: THREE.DoubleSide, envMap: envCube, envMapIntensity: 0.9,
+    sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ffe27a'),
   });
   const peelInnerMat = new THREE.MeshPhysicalMaterial({
-    color: '#fff3c8', roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4, side: THREE.DoubleSide,
+    color: '#fff6df', roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4, side: THREE.DoubleSide,
     envMap: envCube, envMapIntensity: 0.75,
   });
   const stemMat = new THREE.MeshPhysicalMaterial({ color: '#a4ad3e', roughness: 0.58, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.5, envMap: envCube, envMapIntensity: 0.7 });
@@ -416,13 +409,12 @@ export function createWeapon(renderer) {
 
   const skin = new THREE.Mesh(makeBananaGeometry(1), skinMat);
   banana.add(skin);
-  // Peeled state: the same yellow skin, but with a cutaway window on the
-  // front face revealing the cream fruit underneath. Most of the banana
-  // stays yellow — it is only partially peeled.
-  const PEEL_WINDOW = { angle: Math.PI / 2, halfAngle: 1.08, t0: 0.27, t1: 0.81 };
-  const skinOpen = new THREE.Mesh(makeBananaGeometry(1, 0, 1, PEEL_WINDOW), skinMat);
-  skinOpen.visible = false;
-  banana.add(skinOpen);
+  // Peeled state: the bottom half keeps its yellow peel skin; the top half
+  // exposes the cream fruit; yellow peel petals fold down over the bottom.
+  const PEEL_RIM_T = 0.54;
+  const skinBottom = new THREE.Mesh(makeBananaGeometry(1, 0, PEEL_RIM_T + 0.006), skinMat);
+  skinBottom.visible = false;
+  banana.add(skinBottom);
   const flesh = new THREE.Mesh(makeBananaGeometry(0.972), fleshMat);
   flesh.visible = false;
   banana.add(flesh);
@@ -470,6 +462,7 @@ export function createWeapon(renderer) {
   banana.add(stem);
 
   // Dew droplets on the front face
+  const dewDrops = [];
   const dropGeo = new THREE.SphereGeometry(1, 16, 12);
   for (const [t, along, size] of [[0.3, 0.022, 0.014], [0.4, -0.02, 0.009], [0.68, 0.026, 0.012], [0.77, -0.008, 0.015], [0.84, 0.018, 0.008]]) {
     const f = frameAt(t); const r = radiusAt(t);
@@ -479,6 +472,7 @@ export function createWeapon(renderer) {
     drop.rotation.z = -Math.atan2(f.ty, f.tx) + Math.PI / 2;
     drop.renderOrder = 9;
     banana.add(drop);
+    dewDrops.push(drop);
   }
 
   // Blue wave sticker on the belly
@@ -490,15 +484,23 @@ export function createWeapon(renderer) {
   sticker.renderOrder = 8;
   banana.add(sticker);
 
-  // Peel strips (closed hugging the flesh, folded outward when peeled)
+  // Peel petals around the peel line (six around the circumference)
   const peels = [];
-  for (const angle of [Math.PI / 2 - 0.58, Math.PI / 2, Math.PI / 2 + 0.58]) {
+  for (let k = 0; k < 6; k++) {
+    const angle = Math.PI / 2 + (k / 6) * TAU;
     const strip = makePeelStrip(angle);
-    const mesh = new THREE.Mesh(strip.geo, peelMat);
-    mesh.visible = false;
-    mesh.renderOrder = 7;
-    banana.add(mesh);
-    peels.push({ mesh, closed: strip.closed, open: strip.open });
+    const outerMesh = new THREE.Mesh(strip.outerGeo, peelMat);
+    const innerMesh = new THREE.Mesh(strip.innerGeo, peelInnerMat);
+    outerMesh.visible = false; innerMesh.visible = false;
+    outerMesh.renderOrder = 7; innerMesh.renderOrder = 7;
+    banana.add(outerMesh); banana.add(innerMesh);
+    peels.push({
+      outerMesh, innerMesh,
+      restOuter: strip.restOuter, restInner: strip.restInner,
+      sVals: strip.sVals, anchor: strip.anchor, hinge: strip.hinge, radial: strip.radial,
+      phase: strip.phase,
+      swing: 0, swingV: 0, sway: 0, swayV: 0, curl: 0, curlV: 0,
+    });
   }
 
   // The banana floats on its own — no arm, hand or glove.
@@ -512,6 +514,7 @@ export function createWeapon(renderer) {
     flip: 1, flipDur: 0.78, shimmy: 1, shimmyDur: 0.72, chop: 1, chopDur: 0.48,
     rocket: 1, rocketDur: 0.86,
     peeled: false, peel: 0, lastTrick: '',
+    peelKick: 0, peelPrevSpeed: 0, peelPrevLandKick: 0,
   };
 
   function cancelActive() {
@@ -521,9 +524,11 @@ export function createWeapon(renderer) {
   function triggerTrick(name) {
     if (name === 'peel') {
       anim.peeled = !anim.peeled; anim.lastTrick = 'peel';
+      anim.peelKick = Math.min(2.6, (anim.peelKick || 0) + 1.3);
       return anim;
     }
     // A new keyed trick interrupts the previous one so combos chain smoothly.
+    anim.peelKick = Math.min(2.6, (anim.peelKick || 0) + 1.0);
     cancelActive();
     if (name === 'twirl' || name === 'slash') anim.twirl = 0;
     else if (name === 'toss') anim.toss = 0;
@@ -559,23 +564,78 @@ export function createWeapon(renderer) {
     if (anim.rocket < 1) anim.rocket = Math.min(1, anim.rocket + dt / anim.rocketDur);
     anim.peel += ((anim.peeled ? 1 : 0) - anim.peel) * Math.min(1, dt * 7);
 
-    // Peel visuals: the middle of the skin opens to show inner flesh while
-    // the stem/tip caps stay yellow and the peel strips fold outward.
+    // Peel visuals: bottom half keeps its yellow skin, top exposes cream
+    // flesh, and six peel petals fold down over the bottom with spring jiggle.
     const peeledNow = anim.peel > 0.42;
     skin.visible = !peeledNow;
-    skinOpen.visible = peeledNow;
+    skinBottom.visible = peeledNow;
     flesh.visible = peeledNow;
     sticker.visible = !peeledNow;
+    for (const d of dewDrops) d.visible = !peeledNow;
+    const sdt = Math.min(Math.max(dt, 0), 0.033);
+    const speedDelta = speed - (anim.peelPrevSpeed ?? speed);
+    anim.peelPrevSpeed = speed;
+    const speedKick = clamp(speedDelta * 0.012, -2.4, 2.4);
+    const landKickNow = anim.landKick;
+    const landJump = Math.max(0, landKickNow - (anim.peelPrevLandKick ?? landKickNow));
+    anim.peelPrevLandKick = landKickNow;
+    const yawStep = clamp((state.deltaYaw ?? 0) * 0.3, -2.0, 2.0);
+    const pitchStep = clamp((state.deltaPitch ?? 0) * 0.24, -1.6, 1.6);
+    const trickKick = anim.peelKick || 0;
+    anim.peelKick = Math.max(0, trickKick - dt * 6.0);
+    const settle = 1 - smooth(clamp((anim.peel - 0.42) / 0.58, 0, 1));
     for (const peel of peels) {
-      const vis = anim.peel > 0.02;
-      peel.mesh.visible = vis;
-      if (!vis) continue;
-      const e = smooth(clamp((anim.peel - 0.04) / 0.96, 0, 1));
-      const attr = peel.mesh.geometry.attributes.position;
-      const arr = attr.array, c = peel.closed, o = peel.open;
-      for (let k = 0; k < arr.length; k++) arr[k] = c[k] + (o[k] - c[k]) * e;
-      attr.needsUpdate = true;
-      peel.mesh.geometry.computeVertexNormals();
+      peel.outerMesh.visible = peeledNow;
+      peel.innerMesh.visible = peeledNow;
+      if (!peeledNow) {
+        peel.swing = peel.swingV = peel.sway = peel.swayV = peel.curl = peel.curlV = 0;
+        continue;
+      }
+      const ph = peel.phase;
+      const kick = (landJump * 2.8 + trickKick * 2.0 + speedKick * 1.2) * Math.cos(ph * 1.3 + 0.4);
+      peel.swingV += kick + pitchStep * 0.55;
+      peel.swayV += yawStep * 1.35 * (0.7 + 0.3 * Math.sin(ph)) - speedKick * 0.35 * Math.sin(ph * 2.0);
+      peel.curlV += (trickKick * 2.2 + landJump * 2.4 + speedKick * 1.2) * Math.sin(ph * 1.7 + 0.8);
+      const gustS = Math.sin(t * 2.3 + ph) * 5.0 + Math.sin(t * 3.7 + ph * 1.9) * 2.0;
+      const gustY = Math.sin(t * 1.8 + ph * 1.7) * 3.8;
+      peel.swingV += (-125 * peel.swing - 6.0 * peel.swingV + gustS) * sdt;
+      peel.swing = clamp(peel.swing + peel.swingV * sdt, 0, 0.55);
+      peel.swayV += (-95 * peel.sway - 5.5 * peel.swayV + gustY) * sdt;
+      peel.sway = clamp(peel.sway + peel.swayV * sdt, -0.4, 0.4);
+      peel.curlV += (-150 * peel.curl - 6.5 * peel.curlV) * sdt;
+      peel.curl = clamp(peel.curl + peel.curlV * sdt, -0.15, 0.42);
+
+      const A = peel.anchor, H = peel.hinge, R = peel.radial, sVals = peel.sVals;
+      const applyJiggle = (mesh, rest) => {
+        const arr = mesh.geometry.attributes.position.array;
+        for (let j = 0, n = sVals.length; j < n; j++) {
+          const sj = sVals[j];
+          const aH = (peel.swing + settle * 0.42 + peel.curl * sj * 0.9) * Math.pow(sj, 1.15);
+          const aR = (peel.sway * 0.8) * Math.pow(sj, 1.35);
+          let vx = rest[j * 3] - A[0], vy = rest[j * 3 + 1] - A[1], vz = rest[j * 3 + 2] - A[2];
+          if (aH !== 0) {
+            const cH = Math.cos(aH), sH = Math.sin(aH);
+            const dotH = H[0] * vx + H[1] * vy + H[2] * vz;
+            const cx = H[1] * vz - H[2] * vy, cy = H[2] * vx - H[0] * vz, cz = H[0] * vy - H[1] * vx;
+            vx = vx * cH + cx * sH + H[0] * dotH * (1 - cH);
+            vy = vy * cH + cy * sH + H[1] * dotH * (1 - cH);
+            vz = vz * cH + cz * sH + H[2] * dotH * (1 - cH);
+          }
+          if (aR !== 0) {
+            const cR = Math.cos(aR), sR = Math.sin(aR);
+            const dotR = R[0] * vx + R[1] * vy + R[2] * vz;
+            const cx = R[1] * vz - R[2] * vy, cy = R[2] * vx - R[0] * vz, cz = R[0] * vy - R[1] * vx;
+            vx = vx * cR + cx * sR + R[0] * dotR * (1 - cR);
+            vy = vy * cR + cy * sR + R[1] * dotR * (1 - cR);
+            vz = vz * cR + cz * sR + R[2] * dotR * (1 - cR);
+          }
+          arr[j * 3] = A[0] + vx; arr[j * 3 + 1] = A[1] + vy; arr[j * 3 + 2] = A[2] + vz;
+        }
+        mesh.geometry.attributes.position.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+      };
+      applyJiggle(peel.outerMesh, peel.restOuter);
+      applyJiggle(peel.innerMesh, peel.restInner);
     }
     let peelSquash = 0;
     if (anim.peel > 0.03 && anim.peel < 0.97) peelSquash = Math.sin(anim.peel * Math.PI) * 0.032;
@@ -684,5 +744,5 @@ export function createWeapon(renderer) {
   function resize(aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
   resize(16 / 9);
 
-  return { scene, camera, root, banana, hand, anim, update, triggerSlash, triggerTrick, kickLand, resize };
+  return { scene, camera, root, banana, hand, anim, peels, update, triggerSlash, triggerTrick, kickLand, resize };
 }
