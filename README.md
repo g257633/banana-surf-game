@@ -1,6 +1,6 @@
 # Banana Surf Game
 
-**Counter-Strike surf, distilled to glass, sky and speed.** Fifteen winding glass routes — each with its own sky and layout — climb, dive and snake through painted panoramas. Carve the sweeping ribbons, pump your speed with the right strafe, launch huge spaced jumps from one sliding surface to the next — sometimes straight through a floating glass ring — hold `Space` to auto-hop, and finish with a banana combo.
+**Counter-Strike surf, distilled to glass, sky and speed.** Eighteen winding glass routes — day and night, each with its own sky and layout — climb, dive and snake through painted panoramas. Carve the sweeping ribbons, pump your speed with the right strafe, launch huge spaced jumps from one sliding surface to the next — sometimes straight through a floating glass ring — hold `Space` to auto-hop, and finish with a banana combo.
 
 ![Banana Surf Game main menu](docs/screenshots/menu-cove.png)
 
@@ -24,11 +24,11 @@ Serve it over HTTP — opening `index.html` via `file://` blocks ES modules.
 
 - **Clean glass + painted sky art direction**
   - Scenery is just a **painted panoramic sky** and the glass structures that make up the route — no 3D clouds, terrain, ocean or prop clutter. Each route has its own hand-painted 360° equirectangular panorama: a deep multi-stop sky gradient, layered cumulus banks with sun-lit crowns and cool undersides, feathery high cirrus, a soft cloud-sea haze below the horizon, and a slow drift.
-  - 15 themes: COVE azure, AQUA DOME tropical mint, SKY GARDEN lavender-rose, CIRRUS icy cirrus, ZENITH golden hour, GLASSFALL glacier blue, SWITCHBACK sakura pink, ZIGZAG solar noon, VORTEX deep violet, RINGMASTER jade mint, STAIRWAY ember sunset, CORKSCREW aurora teal-violet, GAUNTLET storm indigo, TITAN pearlescent opal and ASCENDANT starry cosmic twilight. A cheap shader adds the crisp sun disc, bloom and warm aureole on top of the panorama.
+  - 18 themes, including three full night skies: COVE azure, AQUA DOME tropical mint, SKY GARDEN lavender-rose, CIRRUS icy cirrus, ZENITH golden hour, GLASSFALL glacier blue, SWITCHBACK sakura pink, ZIGZAG solar noon, VORTEX deep violet, RINGMASTER jade mint, STAIRWAY ember sunset, CORKSCREW aurora teal-violet, GAUNTLET storm indigo, TITAN pearlescent opal, ASCENDANT starry cosmic twilight, MIDNIGHT moonlit navy with 340 stars, STARFALL violet-pink nebula with 460 stars and a moon halo, and ECLIPSE a blood-orange totality with 280 stars. A cheap shader adds the crisp sun/moon disc, bloom and glow on top of the panorama.
   - Every sliding surface and pad is **real see-through glass**: alpha-blended ribbons let you watch clouds, ring walls and the next ribbon through the surface, with Fresnel-mirror sky reflections, a moving liquid-caustic sheen, bright specular glints and crisp white/cyan/orange edge lines. No concrete or metal panels, no painted hazard stripes, no arrow textures.
   - Start and finish are clean glass hoops; gaps are guarded by clear glass walls with circular holes, luminous white rims and thin cathedral-glass frames. Ring holes are centred on the ballistic jump arc so they sit right where you fly.
   - The UI and HUD are minimal frosted-glass panels with rounded Fredoka/Nunito type, soft blue shadows and no clutter.
-- **Fifteen long glass routes, each harder and stranger than the last**
+- **Eighteen long glass routes, each harder and stranger than the last**
 
   | # | Route | Difficulty | Stages | Jumps | Ring walls | Longest gap | Total gap | Elevation swing | Par | Bot time | Bot top speed |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,8 +47,11 @@ Serve it over HTTP — opening `index.html` via `file://` blocks ES modules.
   | 13 | **GAUNTLET** | Godlike | 7 | 6 | 5 | 1,950 u | 7,520 u | 2,290 u | 59 s | 37.02 s | 1871 u/s |
   | 14 | **TITAN** | Godlike+ | 7 | 6 | 5 | 2,200 u | 8,220 u | 2,456 u | 62 s | 41.63 s | 1940 u/s |
   | 15 | **ASCENDANT** | Ascendant | 7 | 6 | 6 | 2,300 u | 8,500 u | 2,458 u | 66 s | 41.49 s | 2022 u/s |
+  | 16 | **MIDNIGHT** | Nightfall | 6 | 5 | 5 | 1,700 u | 6,130 u | 5,954 u | 70 s | 19.76 s | 2557 u/s |
+  | 17 | **STARFALL** | Nebula | 6 | 5 | 5 | 1,950 u | 6,900 u | 1,894 u | 76 s | 31.06 s | 1886 u/s |
+  | 18 | **ECLIPSE** | Totality | 7 | 6 | 6 | 2,300 u | 8,720 u | 2,428 u | 82 s | 28.05 s | 2015 u/s |
 
-  Every route has a completely different layout and par increases with every route, from 19 s on COVE to 66 s on ASCENDANT:
+  Every route has a completely different layout and par increases with every route, from 19 s on COVE to 82 s on ECLIPSE:
   - **01–05** introduce rolling S-bends, huge flat-lip gaps, ring walls and two 2,000-unit climbs/dives per route.
   - **06 GLASSFALL** is a cascading plunge: five ribbons drop over 4,300 units through four giant open gaps (up to 1,850 u).
   - **07 SWITCHBACK** is hairpin heaven: six stages joined by 168°–176° turns that whip you back and forth, with 2,000-unit gaps and two step-up rings.
@@ -59,7 +62,10 @@ Serve it over HTTP — opening `index.html` via `file://` blocks ES modules.
   - **12 CORKSCREW** twists upward: each stage is a double-curve twist (two banked ribbons turning the same way) spiralling counter-clockwise nearly 5,000 units higher, with five ring-walled drop gaps.
   - **13 GAUNTLET** is the complete storm-lit test: seven narrow ribbons, 120°–152° turns, five ring walls, three giant drops and three step-ups across 7,520 u of gap.
   - **14 TITAN** is built for giant air: 155°–162° colossal arcs, 2,000–2,200 unit drop gaps and 8,220 u of total gap.
-  - **15 ASCENDANT** is the finale: seven narrow ribbons under a starfield, six gigantic flights led by a 2,300-unit void, six ring walls, 160°+ turns and a twisted two-part dive to the finish.
+  - **15 ASCENDANT** is the finale of the day routes: seven narrow ribbons under a starfield, six gigantic flights led by a 2,300-unit void, six ring walls, 160°+ turns and a twisted two-part dive to the finish.
+  - **16 MIDNIGHT** kicks off the night routes: six quarter-turn ribbons descend in an outward-spiraling square circuit under a moonlit navy sky, with three giant drop gaps, two step-up rings and a 5,950-unit drop.
+  - **17 STARFALL** is a braided nebula run: every stage is a double-curve twist — two banked ribbons turning the same way — alternating right and left across the violet-pink sky, with five huge gaps up to 1,950 u.
+  - **18 ECLIPSE** is the final night mega-route under a blood-orange totality: seven narrow ribbon stages, six gigantic walled flights up to 2,300 u, 150°–168° turns climbing and diving 1,400 u at a time, and a twisted two-part final dive.
 - **Huge ramp-to-ramp jumps and ring walls**
   - **Tap `Space`** near the end of a ribbon's launch lip (on ground or while surfing) to hop across the gap to the next ribbon. Horizontal momentum carries through untouched. Long flight gaps are **1,250–1,900 units of open air** (over a second of hang time at surf speed); expert routes also add 550–780 unit step-up jumps that land slightly above the takeoff lip and are ringed by glass walls.
   - **Hold `Space` to auto-hop**: you jump automatically every time you touch a ground pad or a glass ramp. Hops never scrub speed.
@@ -133,11 +139,19 @@ More looks: [AQUA DOME menu](docs/screenshots/menu-aquadome.png) · [SKY GARDEN 
 
 New routes: [GLASSFALL menu](docs/screenshots/menu-glassfall.png) · [SWITCHBACK menu](docs/screenshots/menu-switchback.png) · [VORTEX menu](docs/screenshots/menu-vortex.png) · [CORKSCREW menu](docs/screenshots/menu-corkscrew.png) · [ASCENDANT menu](docs/screenshots/menu-ascendant.png)
 
+Night routes: [MIDNIGHT menu](docs/screenshots/menu-midnight.png) · [STARFALL menu](docs/screenshots/menu-starfall.png) · [ECLIPSE menu](docs/screenshots/menu-eclipse.png)
+
 ![VORTEX — a descending glass spiral](docs/screenshots/gameplay-vortex.png)
 
 ![CORKSCREW — a twisting climb through the aurora](docs/screenshots/gameplay-corkscrew.png)
 
 ![ASCENDANT — the final starry route](docs/screenshots/gameplay-ascendant.png)
+
+![MIDNIGHT — a moonlit quarter-turn circuit](docs/screenshots/gameplay-midnight.png)
+
+![STARFALL — braided twists beneath a nebula](docs/screenshots/gameplay-starfall.png)
+
+![ECLIPSE — the final night mega-route under totality](docs/screenshots/gameplay-eclipse.png)
 
 More banana tricks: [peeled](docs/screenshots/banana-peel.png) · [balancing](docs/screenshots/banana-balance.png) · [backflip](docs/screenshots/banana-flip.png) · [chop](docs/screenshots/banana-chop.png) · [rocket](docs/screenshots/banana-rocket.png) · [STYLE meter at full boost](docs/screenshots/banana-style.png) · [SPAM PENALTY](docs/screenshots/banana-spam.png)
 
@@ -151,10 +165,10 @@ css/style.css             minimal frosted-glass interface, responsive layout
 src/
   physics.js              pure 128 Hz movement: surf clipping, air/ground accel, auto-hop,
                           ramp jumps, momentum-safe ramp landings, flow pump, ring-wall collision
-  maps.js                 turtle course builder + 15 distinct routes (S-bends, plunge, hairpins,
-                          zigzag flicks, spiral funnel, ring slalom, step-up ascent, twisting corkscrew, giant arcs) with launch lips, huge gaps and arc-aligned ring walls
-  world.js                Three.js: 15 painted equirectangular sky panoramas + analytic sun
-                          shader, see-through glass ribbon shader, glass hoops, ring walls
+  maps.js                 turtle course builder + 18 distinct routes (S-bends, plunge, hairpins,
+                          zigzag flicks, spiral funnel, ring slalom, step-up ascent, twisting corkscrew, giant arcs, quarter-turn night circuit, braided nebula twists, eclipse mega-route) with launch lips, huge gaps and arc-aligned ring walls
+  world.js                Three.js: 18 painted equirectangular sky panoramas (incl. 3 night
+                          skies) + analytic sun/moon shader, see-through glass ribbon shader, glass hoops, ring walls
   tricks.js               pure trick definitions, 24 combo patterns, STYLE meter + boost rules
   weapon.js               overlay-scene floating banana + eight keyed trick animations
   audio.js                Web Audio synth engine (sky pad, surf hiss, SFX, banana tricks, combo queues)
@@ -182,11 +196,11 @@ docs/screenshots/         images used in this README
 ## Verification
 
 ```bash
-deno run -A tools/bot.js          # clears all fifteen routes, prints times / top speeds
+deno run -A tools/bot.js          # clears all eighteen routes, prints times / top speeds
 deno test -A test/                # 16 tests: movement, air-strafe, tricks, combos, STYLE, walls, maps, bot
 ```
 
-The test suite covers: spawn stability on all fifteen routes, 250 u/s walking speed and friction, jump impulse/height, gravity-to-slide on a steep glass ribbon, holding `Space` for repeated auto-hops with momentum retained, jumping off a surf surface with horizontal momentum preserved, a ring wall blocking a grounded runner while letting a flyer pass through the hole, route requirements (long ramp distance, multiple jumps and ring walls), elevation/gap/course design (every route winds through real 85°+ turns — zigzagging both ways or coiling in a spiral — climbs and dives across 900+ units of glass, par increases strictly from route to route, advanced routes have 4+ jumps, ring holes align with the jump arc), air-strafing speed gain (and no gain from plain forward air travel), banana tricks and combos (all eight tricks defined, including R Rocket, no combo repeats a trick consecutively, longest suffix combo wins, combos consume their sequence), anti-spam penalty (repeating a trick costs exactly 12 STYLE, breaks the combo and drops the boost), meter caps at 100 = ×1.85, combos expire and the meter drains after the grace period, physics boost scaling (higher ground stride cap and flow ceiling), and full autopilot clears above 1,000 u/s. Browser automation also verifies real keyboard input, pointer lock, pause/resume, settings, tricks, PB/ghost saves and practice mode. `window.__SURF__` exposes the app for debugging.
+The test suite covers: spawn stability on all eighteen routes, 250 u/s walking speed and friction, jump impulse/height, gravity-to-slide on a steep glass ribbon, holding `Space` for repeated auto-hops with momentum retained, jumping off a surf surface with horizontal momentum preserved, a ring wall blocking a grounded runner while letting a flyer pass through the hole, route requirements (long ramp distance, multiple jumps and ring walls), elevation/gap/course design (every route winds through real 85°+ turns — zigzagging both ways or coiling in a spiral — climbs and dives across 900+ units of glass, par increases strictly from route to route, advanced routes have 4+ jumps, ring holes align with the jump arc), air-strafing speed gain (and no gain from plain forward air travel), banana tricks and combos (all eight tricks defined, including R Rocket, no combo repeats a trick consecutively, longest suffix combo wins, combos consume their sequence), anti-spam penalty (repeating a trick costs exactly 12 STYLE, breaks the combo and drops the boost), meter caps at 100 = ×1.85, combos expire and the meter drains after the grace period, physics boost scaling (higher ground stride cap and flow ceiling), and full autopilot clears above 1,000 u/s. Browser automation also verifies real keyboard input, pointer lock, pause/resume, settings, tricks, PB/ghost saves and practice mode. `window.__SURF__` exposes the app for debugging.
 
 ## Browser support & scope
 

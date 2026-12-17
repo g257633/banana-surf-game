@@ -160,6 +160,36 @@ export const THEMES = {
     accent: '#b68cff', accent2: '#7cf0ff',
     previewBack: 2500, previewSide: 1300, previewHeight: 860, previewTarget: 0.22, previewLift: 150,
   },
+  midnight: {
+    id: 'midnight', seed: 227,
+    skyTop: '#03071c', skyMid: '#0b1840', skyHorizon: '#24407f', skyBottom: '#0d1b44', skyGlow: '#8fb8ff',
+    sunColor: '#e2efff', sunDir: [0.26, 0.42, 0.87],
+    cloudWhite: '#b9c9e8', cloudShade: '#25345c', cloudCover: 0.62, cloudStyle: 'classic', stars: 340,
+    fogColor: '#16295e', fogDensity: 0.000012,
+    glassA: '#1b4fd0', glassB: '#54c8ff', glassTint: '#2a66e8', hoop: '#d8ecff', wallTint: '#3a78e0', side: '#102c78',
+    accent: '#7ed8ff', accent2: '#b9a8ff',
+    previewBack: 2500, previewSide: 1300, previewHeight: 860, previewTarget: 0.22, previewLift: 150,
+  },
+  nebula: {
+    id: 'nebula', seed: 239,
+    skyTop: '#050318', skyMid: '#1a1048', skyHorizon: '#6a3fb8', skyBottom: '#1b1648', skyGlow: '#ff9ad8',
+    sunColor: '#f2e4ff', sunDir: [0.28, 0.34, 0.9],
+    cloudWhite: '#cdbff5', cloudShade: '#3f2d78', cloudCover: 0.6, cloudStyle: 'dream', stars: 460,
+    fogColor: '#2a1f68', fogDensity: 0.000012,
+    glassA: '#6a3de0', glassB: '#ff7ad0', glassTint: '#5a36c8', hoop: '#f0e4ff', wallTint: '#8a5ce8', side: '#2e1a8a',
+    accent: '#ff8ad8', accent2: '#7cf0ff',
+    previewBack: 2500, previewSide: 1300, previewHeight: 860, previewTarget: 0.22, previewLift: 150,
+  },
+  eclipse: {
+    id: 'eclipse', seed: 251,
+    skyTop: '#06060e', skyMid: '#1a1020', skyHorizon: '#7a2c24', skyBottom: '#241220', skyGlow: '#ff8a4a',
+    sunColor: '#ffd0a0', sunDir: [0.3, 0.16, 0.94],
+    cloudWhite: '#d8b8b8', cloudShade: '#3a1f2a', cloudCover: 0.66, cloudStyle: 'sunset', stars: 280,
+    fogColor: '#3c1e2c', fogDensity: 0.000012,
+    glassA: '#8a2c4a', glassB: '#ff9a4a', glassTint: '#c2542a', hoop: '#ffe6d0', wallTint: '#c85a38', side: '#3e1620',
+    accent: '#ff9a4a', accent2: '#ff5a7a',
+    previewBack: 2500, previewSide: 1300, previewHeight: 860, previewTarget: 0.22, previewLift: 150,
+  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

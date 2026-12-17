@@ -42,7 +42,7 @@ Serve over HTTP (opening `index.html` with `file://` breaks ES modules). The Pyt
 
 ## Current feature state
 
-### Routes — 15 maps, each harder and structurally different
+### Routes — 18 maps, each harder and structurally different
 Order in `MAP_IDS` (`src/maps.js`) and pars (strictly increasing 19 → 66 s):
 
 1. **COVE** (beginner, par 19) — 3 stages, 2 jumps, S-bends
@@ -71,10 +71,10 @@ Route builder facts:
 
 ### Art direction
 - Pure sky + glass: **no 3D clouds, terrain, ocean or props**.
-- 15 painted panoramic equirectangular sky themes in `THEMES` (`src/world.js`): cove, reactor, orbital, cirrus, zenith, glacier, sakura, solar, violet, mint, ember, aurora, storm, opal, cosmic. Each defines sky gradient colors, sun dir/color, cloud palette/style, stars, glass/wall tints, accents.
+- 18 painted panoramic equirectangular sky themes in `THEMES` (`src/world.js`): cove, reactor, orbital, cirrus, zenith, glacier, sakura, solar, violet, mint, ember, aurora, storm, opal, cosmic, plus **night skies** midnight (moonlit navy + 340 stars), nebula (violet-pink + 460 stars + halo), eclipse (blood-orange totality + 280 stars). Each defines sky gradient colors, sun dir/color, cloud palette/style, stars, glass/wall tints, accents.
 - Sky painter in `world.js` draws 1536×768 canvas panorama (layered cumulus/cirrus, horizon wash, starfield, sun halo) once at world creation; shader adds analytic sun disc/bloom and slow drift.
 - Glass ribbons/pads are **real alpha-blended see-through ShaderMaterial** (Fresnel sky reflection, liquid caustic/sweep, sun glint, bright edge lines). Side skirts, hoops and ring walls are translucent glass.
-- Main menu: brand **BANANA SURF GAME** / “BANANA SURF CLUB”; **no DEFY GRAVITY hero title**; compact 2-column picker showing all 15 maps at 1440×900 (scrolls on smaller widths). Counts (`15 OPEN`, `x / 15`) are dynamic.
+- Main menu: brand **BANANA SURF GAME** / “BANANA SURF CLUB”; **no DEFY GRAVITY hero title**; compact 2-column picker showing all 18 maps at 1440×900 (scrolls on smaller widths). Counts (`18 OPEN`, `x / 18`) are dynamic.
 - Clean frosted-glass HUD: route, timer, radar, strafe/sync panel, speed, **STYLE meter** (rank badge, combo, boost multiplier, segmented fill bar, last trick, %), banana key strip `M1 Q E F G C X R`.
 - Game name in `<title>`, meta, menu brand, README, source headers = **Banana Surf Game**.
 
@@ -124,7 +124,7 @@ assets/fonts/             Fredoka + Nunito (plus unused legacy Barlow/Chakra fon
 tools/bot.js              headless autopilot; steers ramp micro-air + gap aim; proves all 15 routes clearable
 test/physics.test.js      11 movement/air-strafe/auto-hop/momentum/wall/map-order/bot tests
 test/tricks.test.js       5 trick/combo/anti-spam/STYLE/decay/boost tests
-docs/screenshots/         28 screenshots referenced by README (menus, gameplay, banana tricks, style, spam)
+docs/screenshots/         screenshots referenced by README (menus, day/night gameplay, banana tricks, style, spam)
 README.md                 full feature/route/controls/verification docs
 HANDOFF.md                this file
 ```
@@ -140,7 +140,7 @@ deno test -A test/          # 16 tests passed
 deno run -A tools/bot.js    # clears all 15 routes
 ```
 
-Expected bot results (approx): COVE 13.45 s / 1889 u/s; AQUA DOME 18.10 / 1948; SKY GARDEN 19.54 / 1944; CIRRUS 25.49 / 1945; ZENITH 26.34 / 1978; GLASSFALL 22.40 / 2165; SWITCHBACK 33.41 / 1997; ZIGZAG 26.77 / 1856; VORTEX 21.21 / 2665; RINGMASTER 29.07 / 1937; STAIRWAY 41.93 / 1213; CORKSCREW 44.61 / 1290; GAUNTLET 37.02 / 1871; TITAN 41.63 / 1940; ASCENDANT 41.49 / 2022.
+Expected bot results (approx): COVE 13.38 s / 1889 u/s; AQUA DOME 18.01 / 1948; SKY GARDEN 19.44 / 1944; CIRRUS 25.41 / 1945; ZENITH 26.27 / 1978; GLASSFALL 22.33 / 2165; SWITCHBACK 33.30 / 1997; ZIGZAG 26.69 / 1856; VORTEX 21.16 / 2665; RINGMASTER 28.95 / 1937; STAIRWAY 41.80 / 1213; CORKSCREW 44.47 / 1290; GAUNTLET 36.93 / 1871; TITAN 41.55 / 1940; ASCENDANT 41.41 / 2022; MIDNIGHT 19.76 / 2557; STARFALL 31.06 / 1886; ECLIPSE 28.05 / 2015.
 
 Browser checks (Playwright via Deno; ephemeral scripts in `/tmp` do NOT survive reboot):
 - Chromium executable: `/home/g666/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`
@@ -160,4 +160,4 @@ Browser checks (Playwright via Deno; ephemeral scripts in `/tmp` do NOT survive 
 
 ## Resume prompt for a new chat
 
-> Read `HANDOFF.md` and `README.md` in `/home/g666/Projects/surf` first. It is a browser surf game (HTML/CSS/JS + vendored Three.js r160, no build step). Continue from the current state: 15 routes, glass/sky world, floating banana with 8 tricks, 24 combos, STYLE meter ×1.85 speed boost, anti-spam penalty, air-strafing. Run tests with `deno test -A test/` and bot with `deno run -A tools/bot.js`; serve with `python3 -m http.server 8137 --bind 127.0.0.1`.
+> Read `HANDOFF.md` and `README.md` in `/home/g666/Projects/surf` first. It is a browser surf game (HTML/CSS/JS + vendored Three.js r160, no build step). Continue from the current state: 18 routes including 3 night-sky maps, glass/sky world, floating banana with 8 tricks, 24 combos, STYLE meter ×1.85 speed boost, anti-spam penalty, air-strafing. Run tests with `deno test -A test/` and bot with `deno run -A tools/bot.js`; serve with `python3 -m http.server 8137 --bind 127.0.0.1`.

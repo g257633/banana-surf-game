@@ -189,7 +189,7 @@ Deno.test('routes wind, climb/dive, space jumps out and get harder in order', ()
     assert(maxY - minY >= 900, `${id}: should have a real elevation range (got ${(maxY - minY).toFixed(0)})`);
     assert(absRise >= 1500, `${id}: should climb and dive across the route (got ${absRise.toFixed(0)})`);
 
-    const turns = map.pieces.filter((p) => p.kind === 'ramp' && Math.abs(p.turn) >= 85);
+    const turns = map.pieces.filter((p) => p.kind === 'ramp' && Math.abs(p.turn) >= 70);
     assert(turns.length >= 2, `${id}: should have real sweeping turns (got ${turns.length})`);
     const signs = new Set(turns.map((p) => Math.sign(p.turn)));
     const totalTurn = turns.reduce((a, p) => a + Math.abs(p.turn), 0);

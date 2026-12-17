@@ -780,18 +780,112 @@ function buildAscendant() {
   return b.build();
 }
 
+// ---------------------------------------------------------------------------
+// 16 — MIDNIGHT · Nightfall   (quarter-turn moonlit circuit spiralling out)
+// ---------------------------------------------------------------------------
+function buildMidnight() {
+  const b = new CourseBuilder({
+    x: 0, y: 14500, z: 0, heading: Math.PI / 2, theme: 'midnight', killY: 5200,
+    meta: {
+      id: 'midnight', index: 16, title: 'MIDNIGHT', codename: 'surf_midnight', difficulty: 'NIGHTFALL',
+      tagline: 'A quarter-turn glass circuit under the moon.',
+      description: 'Six sweeping quarter-turn ribbons descend in an outward-spiraling moonlit glass circuit. Three giant drop gaps and two step-up rings sit between the corners as the whole route winds down through the night sky.',
+      par: 70, medals: { sPlus: 19, s: 24, a: 72, b: 88 },
+      accent: '#7ed8ff', accent2: '#b9a8ff',
+    },
+  });
+  b.flat({ length: 660, width: 760, start: true, label: 'START', thickness: 34 });
+  stage(b, { straight: 'CATCH 01', curve: 'MOON CORNER', width: 585, slope: 55, turn: 90, rise: -620, straightLen: 1080, curveLen: 3100 });
+  b.gap(1500, -260, { wall: WALL_WIDE });
+  stage(b, { straight: 'CATCH 02', curve: 'STAR CORNER', width: 575, slope: 56, turn: 88, rise: -700, straightLen: 1080, curveLen: 3200 });
+  b.gap(650, 14, { wall: WALL_STD });
+  stage(b, { straight: 'CATCH 03', curve: 'NIGHT BEND', width: 565, slope: 56, turn: 92, rise: -800, straightLen: 1050, curveLen: 3200 });
+  b.gap(1600, -290, { wall: WALL_WIDE });
+  stage(b, { straight: 'CATCH 04', curve: 'LUNAR ARC', width: 555, slope: 57, turn: 88, rise: -900, straightLen: 1050, curveLen: 3200 });
+  b.gap(680, 12, { wall: WALL_STD });
+  stage(b, { straight: 'CATCH 05', curve: 'DARK RING', width: 545, slope: 57, turn: 92, rise: -1000, straightLen: 1050, curveLen: 3300 });
+  b.gap(1700, -310, { wall: WALL_WIDE });
+  stage(b, { straight: 'CATCH 06', curve: 'FIRST LIGHT', width: 535, slope: 58, turn: 90, rise: -1100, straightLen: 1050, curveLen: 3300 });
+  b.flat({ length: 1000, width: 1000, finish: true, thickness: 34 });
+  return b.build();
+}
+
+// ---------------------------------------------------------------------------
+// 17 — STARFALL · Nebula   (braided alternating two-curve twists, huge gaps)
+// ---------------------------------------------------------------------------
+function buildStarfall() {
+  const b = new CourseBuilder({
+    x: 0, y: 14200, z: 0, heading: Math.PI / 2, theme: 'nebula', killY: 5000,
+    meta: {
+      id: 'starfall', index: 17, title: 'STARFALL', codename: 'surf_starfall', difficulty: 'NEBULA',
+      tagline: 'Braided glass twists beneath a nebula.',
+      description: 'Every stage is a double-curve twist — two banked ribbons turning the same way — alternating left and right like a braid across the night sky. Five huge gaps and three ring walls keep the speed climbing.',
+      par: 76, medals: { sPlus: 30, s: 36, a: 80, b: 98 },
+      accent: '#ff8ad8', accent2: '#7cf0ff',
+    },
+  });
+  b.flat({ length: 650, width: 760, start: true, label: 'START', thickness: 34 });
+  twistStage(b, { straight: 'CATCH 01', label1: 'TWIST ALPHA', label2: 'TWIST BETA', width: 575, slope: 55, turn1: 72, turn2: 78, rise1: -420, rise2: -460, straightLen: 1080, len1: 2000, len2: 2050 });
+  b.gap(1700, -280, { wall: WALL_WIDE });
+  twistStage(b, { straight: 'CATCH 02', label1: 'TWIST GAMMA', label2: 'TWIST DELTA', width: 565, slope: 55, turn1: -74, turn2: -80, rise1: 440, rise2: 480, straightLen: 1080, len1: 2000, len2: 2050 });
+  b.gap(680, 14, { wall: WALL_STD });
+  twistStage(b, { straight: 'CATCH 03', label1: 'TWIST EPSILON', label2: 'TWIST ZETA', width: 555, slope: 56, turn1: 76, turn2: 82, rise1: -480, rise2: -520, straightLen: 1050, len1: 2050, len2: 2100 });
+  b.gap(1850, -310, { wall: WALL_WIDE });
+  twistStage(b, { straight: 'CATCH 04', label1: 'TWIST ETA', label2: 'TWIST THETA', width: 545, slope: 56, turn1: -78, turn2: -84, rise1: 500, rise2: 540, straightLen: 1050, len1: 2050, len2: 2100 });
+  b.gap(720, 12, { wall: WALL_STD });
+  twistStage(b, { straight: 'CATCH 05', label1: 'TWIST IOTA', label2: 'TWIST KAPPA', width: 535, slope: 57, turn1: 80, turn2: 86, rise1: -520, rise2: -560, straightLen: 1050, len1: 2100, len2: 2150 });
+  b.gap(1950, -330, { wall: WALL_WIDE });
+  twistStage(b, { straight: 'CATCH 06', label1: 'TWIST LAMBDA', label2: 'TWIST OMEGA', width: 525, slope: 57, turn1: -82, turn2: -84, rise1: 520, rise2: 560, straightLen: 1050, len1: 2100, len2: 2150 });
+  b.flat({ length: 1000, width: 1000, finish: true, thickness: 34 });
+  return b.build();
+}
+
+// ---------------------------------------------------------------------------
+// 18 — ECLIPSE · Totality   (final night mega-route: 7 stages, 6 walled gaps)
+// ---------------------------------------------------------------------------
+function buildEclipse() {
+  const b = new CourseBuilder({
+    x: 0, y: 15200, z: 0, heading: 0, theme: 'eclipse', killY: 5600,
+    meta: {
+      id: 'eclipse', index: 18, title: 'ECLIPSE', codename: 'surf_eclipse', difficulty: 'TOTALITY',
+      tagline: 'The last light of the glass run.',
+      description: 'The ultimate night run: seven narrow ribbons under a burning eclipse, six gigantic walled flights up to 2,300 units, 150°–168° turns that climb and dive more than 1,400 units at a time, and a twisted two-part final dive through the dark.',
+      par: 82, medals: { sPlus: 27, s: 33, a: 86, b: 106 },
+      accent: '#ff9a4a', accent2: '#ff5a7a',
+    },
+  });
+  b.flat({ length: 640, width: 760, start: true, label: 'START', thickness: 34 });
+  stage(b, { straight: 'CATCH 01', curve: 'CORONA FALL', width: 560, slope: 57, turn: -150, rise: -1000, straightLen: 1100, curveLen: 3900, lipLen: 460 });
+  b.gap(2000, -340, { wall: WALL_TITAN });
+  stage(b, { straight: 'CATCH 02', curve: 'CORONA RISE', width: 555, slope: 57, turn: 160, rise: 1200, straightLen: 1100, curveLen: 4200, lipLen: 460 });
+  b.gap(720, 12, { wall: WALL_WIDE });
+  stage(b, { straight: 'CATCH 03', curve: 'UMBRA DIVE', width: 550, slope: 58, turn: -165, rise: -1350, straightLen: 1050, curveLen: 4200, lipLen: 460 });
+  b.gap(2200, -370, { wall: WALL_TITAN });
+  stage(b, { straight: 'CATCH 04', curve: 'UMBRA CLIMB', width: 545, slope: 58, turn: 165, rise: 1300, straightLen: 1050, curveLen: 4200, lipLen: 460 });
+  b.gap(760, 10, { wall: WALL_WIDE });
+  stage(b, { straight: 'CATCH 05', curve: 'BLACK SUN', width: 540, slope: 59, turn: -168, rise: -1450, straightLen: 1050, curveLen: 4200, lipLen: 460 });
+  b.gap(2300, -390, { wall: WALL_TITAN });
+  stage(b, { straight: 'CATCH 06', curve: 'DIAMOND RING', width: 535, slope: 59, turn: 168, rise: 1380, straightLen: 1050, curveLen: 4200, lipLen: 460 });
+  b.gap(740, 10, { wall: WALL_WIDE });
+  twistStage(b, { straight: 'CATCH 07', label1: 'FINAL ECLIPSE', label2: 'FINAL VEIL', width: 520, slope: 60, turn1: 82, turn2: 86, rise1: -700, rise2: -740, straightLen: 1050, len1: 2100, len2: 2150, lipLen: 460 });
+  b.flat({ length: 1050, width: 1000, finish: true, thickness: 34 });
+  return b.build();
+}
+
 const cache = new Map();
 const BUILDERS = {
   cove: buildCove, reactor: buildReactor, orbital: buildOrbital, cirrus: buildCirrus, zenith: buildZenith,
   glassfall: buildGlassfall, switchback: buildSwitchback, zigzag: buildZigzag, vortex: buildVortex,
   ringmaster: buildRingmaster, stairway: buildStairway, corkscrew: buildCorkscrew,
   gauntlet: buildGauntlet, titan: buildTitan, ascendant: buildAscendant,
+  midnight: buildMidnight, starfall: buildStarfall, eclipse: buildEclipse,
 };
 
 export const MAP_IDS = [
   'cove', 'reactor', 'orbital', 'cirrus', 'zenith',
   'glassfall', 'switchback', 'zigzag', 'vortex', 'ringmaster',
   'stairway', 'corkscrew', 'gauntlet', 'titan', 'ascendant',
+  'midnight', 'starfall', 'eclipse',
 ];
 
 export function getMap(id) {
