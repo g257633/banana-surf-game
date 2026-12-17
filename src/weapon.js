@@ -6,6 +6,9 @@
 import * as THREE from '../vendor/three.module.min.js';
 
 const TAU = Math.PI * 2;
+const PEEL_ON = 0.24;            // peel composition switches on past this progress
+const PEEL_OPEN_DUR = 1.45;      // seconds to fully peel
+const PEEL_CLOSE_DUR = 1.05;     // seconds to re-peel
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -514,7 +517,7 @@ export function createWeapon(renderer) {
     flip: 1, flipDur: 0.78, shimmy: 1, shimmyDur: 0.72, chop: 1, chopDur: 0.48,
     rocket: 1, rocketDur: 0.86,
     peeled: false, peel: 0, lastTrick: '',
-    peelKick: 0, peelPrevSpeed: 0, peelPrevLandKick: 0,
+    peelKick: 0, peelPrevSpeed: 0, peelPrevLandKick: 0, peelWasOn: false,
   };
 
   function cancelActive() {
@@ -524,7 +527,6 @@ export function createWeapon(renderer) {
   function triggerTrick(name) {
     if (name === 'peel') {
       anim.peeled = !anim.peeled; anim.lastTrick = 'peel';
-      anim.peelKick = Math.min(2.6, (anim.peelKick || 0) + 1.3);
       return anim;
     }
     // A new keyed trick interrupts the previous one so combos chain smoothly.
@@ -562,11 +564,20 @@ export function createWeapon(renderer) {
     if (anim.shimmy < 1) anim.shimmy = Math.min(1, anim.shimmy + dt / anim.shimmyDur);
     if (anim.chop < 1) anim.chop = Math.min(1, anim.chop + dt / anim.chopDur);
     if (anim.rocket < 1) anim.rocket = Math.min(1, anim.rocket + dt / anim.rocketDur);
-    anim.peel += ((anim.peeled ? 1 : 0) - anim.peel) * Math.min(1, dt * 7);
+    {
+      const target = anim.peeled ? 1 : 0;
+      const dur = anim.peeled ? PEEL_OPEN_DUR : PEEL_CLOSE_DUR;
+      if (anim.peel < target) anim.peel = Math.min(target, anim.peel + dt / dur);
+      else if (anim.peel > target) anim.peel = Math.max(target, anim.peel - dt / dur);
+    }
 
     // Peel visuals: bottom half keeps its yellow skin, top exposes cream
     // flesh, and six peel petals fold down over the bottom with spring jiggle.
-    const peeledNow = anim.peel > 0.42;
+    const peeledNow = anim.peel > PEEL_ON;
+    if (peeledNow !== anim.peelWasOn) {
+      anim.peelWasOn = peeledNow;
+      anim.peelKick = Math.min(2.8, (anim.peelKick || 0) + (peeledNow ? 1.5 : 0.9));
+    }
     skin.visible = !peeledNow;
     skinBottom.visible = peeledNow;
     flesh.visible = peeledNow;
@@ -583,7 +594,8 @@ export function createWeapon(renderer) {
     const pitchStep = clamp((state.deltaPitch ?? 0) * 0.24, -1.6, 1.6);
     const trickKick = anim.peelKick || 0;
     anim.peelKick = Math.max(0, trickKick - dt * 6.0);
-    const settle = 1 - smooth(clamp((anim.peel - 0.42) / 0.58, 0, 1));
+    const peelT = clamp((anim.peel - PEEL_ON) / (1 - PEEL_ON), 0, 1);
+    const settle = 1 - smooth(peelT);
     for (const peel of peels) {
       peel.outerMesh.visible = peeledNow;
       peel.innerMesh.visible = peeledNow;
@@ -638,7 +650,7 @@ export function createWeapon(renderer) {
       applyJiggle(peel.innerMesh, peel.restInner);
     }
     let peelSquash = 0;
-    if (anim.peel > 0.03 && anim.peel < 0.97) peelSquash = Math.sin(anim.peel * Math.PI) * 0.032;
+    if (anim.peel > 0.02 && anim.peel < 0.98) peelSquash = Math.sin(anim.peel * Math.PI) * 0.026;
 
     const onGround = state.onGround ?? true;
     if (onGround && speed > 40) anim.bobPhase += dt * (4.4 + Math.min(speed, 700) * 0.006);
@@ -658,6 +670,10 @@ export function createWeapon(renderer) {
     let bx = 0, by = 0, bz = 0, brx = 0, bry = 0, brz = 0, bscale = 1;
     let handRoll = 0;
     let stretchY = 0;
+    if (!peeledNow && anim.peeled) {
+      const pre = clamp(anim.peel / PEEL_ON, 0, 1);
+      stretchY += Math.sin(pre * Math.PI) * 0.045;
+    }
 
     if (anim.balance < 1) {
       const p = anim.balance;
