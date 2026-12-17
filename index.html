@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#8fd8f5" />
+  <title>Banana Surf Game</title>
+  <meta name="description" content="Banana Surf Game — a browser surf game with see-through glass ribbons, huge ring jumps, auto-hop momentum, air-strafing, banana combos and a STYLE speed boost." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e8f9ff'/%3E%3Cpath d='M10 42 L26 16 H40 L32 30 H52 L38 50 H18 Z' fill='%231e9fe8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gl" aria-label="Banana Surf Game viewport"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="flash" aria-hidden="true"></div>
+
+    <!-- ══════════════════ MAIN MENU ══════════════════ -->
+    <section id="menu" class="screen" aria-label="Main menu">
+      <div class="menu-scrim"></div>
+
+      <header class="topbar">
+        <div class="brand" aria-label="Banana Surf Game">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 33 L19 8 H33 L25 23 H43 L29 42 H10 Z" fill="currentColor"/></svg>
+          <div class="brand-text">
+            <span class="brand-name">BANANA SURF GAME</span>
+            <span class="brand-sub">BANANA SURF CLUB</span>
+          </div>
+        </div>
+        <nav class="topnav" aria-label="Menu navigation">
+          <button class="nav-link" data-open="howto"><span>01</span> SURF SCHOOL</button>
+          <button class="nav-link" data-open="settings"><span>02</span> SETTINGS</button>
+          <div class="nav-status"><i class="status-dot"></i><span>LOCAL PROFILE</span></div>
+        </nav>
+      </header>
+
+      <main class="menu-main">
+        <section class="hero">
+          <div class="eyebrow reveal r1"><span class="eyebrow-tag">SUMMER 2007</span><span>BANANA SURF CLUB</span></div>
+          <p class="hero-copy reveal r2">Counter-Strike surf, distilled. Carve fifteen winding glass routes across changing skies, hop from ramp to ramp through floating rings, hold Space to auto-hop, and let your speed build.</p>
+          <div class="hero-actions reveal r4">
+            <button class="btn btn-primary btn-deploy" id="btn-deploy">
+              <span class="btn-deploy-copy"><small>NEXT STOP // <b id="deploy-map">SURF_COVE</b></small><strong>DIVE IN</strong></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn-ghost" data-open="howto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              HOW TO SURF
+            </button>
+          </div>
+          <div class="hero-stats reveal r5">
+            <div><b id="stat-runs">0</b><span>RUNS LOGGED</span></div>
+            <div><b id="stat-clears">0 / 15</b><span>ROUTES CLEARED</span></div>
+            <div><b id="stat-best">—:——</b><span>FASTEST CLEAR</span></div>
+          </div>
+        </section>
+
+        <aside class="ops-panel reveal r3" aria-label="Course select">
+          <div class="panel-head">
+            <div><span class="panel-kicker">CHOOSE A ROUTE</span><h2>GLASS RUNS</h2></div>
+            <span class="panel-count"><i id="panel-count">15</i> OPEN</span>
+          </div>
+          <div id="map-list" class="map-list" role="listbox" aria-label="Courses"></div>
+        </aside>
+      </main>
+
+      <footer class="menu-footer">
+        <div class="footer-note"><i class="status-dot"></i> 128-TICK SURF PHYSICS <b>·</b> HOLD <kbd>SPACE</kbd> TO AUTO-HOP <b>·</b> RAMP-TO-RAMP JUMPS <b>·</b> BANANA COMBOS FEED STYLE BOOST</div>
+        <div class="footer-hints">
+          <span><kbd>ENTER</kbd> DIVE IN</span>
+          <span><kbd>←</kbd><kbd>→</kbd> SWITCH ROUTE</span>
+          <span><kbd>?</kbd> SURF SCHOOL</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ══════════════════ IN-GAME HUD ══════════════════ -->
+    <section id="hud" class="screen hidden" aria-label="Heads up display">
+      <div class="hud-top">
+        <div class="hud-op glass">
+          <span class="hud-label">ROUTE</span>
+          <div class="hud-op-name"><b id="hud-map">COVE</b><span id="hud-code">surf_cove</span></div>
+          <span class="hud-op-sub"><i class="status-dot"></i> <span id="hud-mode">TIME TRIAL</span></span>
+        </div>
+
+        <div class="hud-timer glass">
+          <div class="timer-head"><span class="live-pip"></span><span id="hud-timer-state">STANDBY</span></div>
+          <div class="timer-main" id="hud-time">00:00.000</div>
+          <div class="timer-sub"><span id="hud-stage">LEAVE THE PAD TO START</span><span id="hud-delta" class="delta"></span></div>
+        </div>
+
+        <div class="hud-radar glass">
+          <div class="radar-wrap">
+            <canvas id="radar" width="360" height="360"></canvas>
+            <div class="radar-scan"></div>
+            <span class="radar-n">N</span>
+          </div>
+          <div class="radar-foot"><span>ROUTE MAP</span><span id="radar-zone">LIVE</span></div>
+        </div>
+      </div>
+
+      <div class="hud-keys glass">
+        <div class="keys-head"><span>STRAFE</span><span class="keys-state" id="state-pill"><i></i> READY</span></div>
+        <div class="keys-row">
+          <div class="key" id="key-a"><span>A</span><small>LEFT</small></div>
+          <div class="key key-w" id="key-w"><span>W</span><small>FWD</small></div>
+          <div class="key" id="key-d"><span>D</span><small>RIGHT</small></div>
+        </div>
+        <div class="sync-bar"><i id="sync-fill"></i></div>
+        <div class="state-line"><span id="sync-pct">0%</span><span class="state-tilt" id="state-tilt">—</span></div>
+      </div>
+
+      <div class="hud-speed glass">
+        <div class="style-head">
+          <span class="style-rank sr-d" id="style-rank">D</span>
+          <span class="style-meta"><span class="style-label">STYLE METER</span><span class="style-combo" id="style-combo">NO COMBO</span></span>
+          <span class="style-boost" id="style-boost">×1.00</span>
+        </div>
+        <div class="style-bar"><i id="style-fill"></i></div>
+        <div class="style-foot"><span id="style-trick">LAND TRICKS TO BUILD BOOST</span><span id="style-pct">0%</span></div>
+        <div class="weapon-line"><span>★</span> BANANA <em>·</em> <span class="trick-line"><kbd>M1</kbd> <kbd>Q</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>C</kbd> <kbd>X</kbd> <kbd>R</kbd></span></div>
+        <div class="speed-row"><span id="speed-val">0000</span><small>U/S</small></div>
+        <div class="speed-bar"><i id="speed-fill"></i></div>
+        <div class="speed-ticks"><span>0</span><span>750</span><span>1500</span><span>2250+</span></div>
+        <div class="speed-foot"><span id="speed-status">GROUNDED</span><span id="hud-pb">PB —:——</span></div>
+      </div>
+
+      <div class="surf-hint" id="surf-hint"><span class="hint-key" id="hint-key">A</span><span id="hint-text">HOLD INTO THE RAMP</span><span class="hint-div">/</span><span id="hint-tail">STEER WITH MOUSE</span></div>
+
+      <div class="crosshair" id="crosshair" aria-hidden="true"><i class="ch-t"></i><i class="ch-r"></i><i class="ch-b"></i><i class="ch-l"></i><b></b></div>
+
+      <div class="hud-toast" id="hud-toast"><span class="toast-kicker">READY</span><span class="toast-text"></span></div>
+    </section>
+
+    <!-- ══════════════════ PAUSE ══════════════════ -->
+    <div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="overlay-shade"></div>
+      <div class="pause-layout">
+        <div class="glass-card pause-card">
+          <div class="eyebrow"><span class="eyebrow-tag">TAKE FIVE</span><span>PAUSED</span></div>
+          <h2 class="card-title">CHILL<br><span>FOR A SEC.</span></h2>
+          <p class="card-copy">The clock is frozen. Stretch your thumbs, pick a banana trick, then drop back into the blue.</p>
+          <div class="pause-actions">
+            <button class="btn btn-primary btn-deploy" id="btn-resume">
+              <span class="btn-deploy-copy"><small>BACK TO THE WAVES</small><strong>RESUME RUN</strong></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn-ghost btn-row" id="btn-restart"><span>RESTART RUN</span></button>
+            <button class="btn btn-ghost btn-row" id="btn-practice"><span id="btn-practice-label">SWITCH TO PRACTICE</span><kbd>P</kbd></button>
+            <div class="pause-row">
+              <button class="btn btn-ghost btn-sm" data-open="settings"><span>SETTINGS</span></button>
+              <button class="btn btn-ghost btn-sm btn-danger" id="btn-quit"><span>BACK TO MENU</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card pause-side">
+          <div class="side-title">CONTROLS</div>
+          <ul class="control-list">
+            <li><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Move / strafe</span></li>
+            <li><div><kbd class="wide">MOUSE</kbd></div><span>Steer the carve</span></li>
+            <li><div><kbd class="wide">SPACE</kbd></div><span>Jump · hold to auto-hop</span></li>
+            <li><div><kbd class="wide">CTRL</kbd><kbd class="wide">SHIFT</kbd></div><span>Crouch / walk</span></li>
+            <li><div><kbd>M1</kbd> <kbd>Q</kbd> <kbd>E</kbd> <kbd>F</kbd></div><span>Twirl / peel / toss / balance</span></li>
+            <li><div><kbd>G</kbd> <kbd>C</kbd> <kbd>X</kbd> <kbd>R</kbd></div><span>Backflip / shimmy / chop / rocket</span></li>
+            <li><div><kbd class="wide">COMBO</kbd></div><span>Chain varied tricks → fill STYLE → speed boost</span></li>
+            <li><div><kbd class="wide">ENTER</kbd></div><span>Restart run · resumes from pause</span></li>
+            <li><div><kbd>P</kbd></div><span>Toggle practice mode</span></li>
+          </ul>
+          <div class="side-tip"><b>SURF NOTE</b><p>Hold the strafe key pointing into the high edge. To cross a gap, tap <kbd class="wide">SPACE</kbd> near the end of the ramp (or hold it to auto-hop) and fly through the ring. In mid-air, hold <kbd>A</kbd> or <kbd>D</kbd> and steer the mouse the same way to air-strafe and build speed. Chain varied banana combos — a fuller STYLE bar boosts speed up to ×1.85, but repeating one trick is a SPAM PENALTY.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ FINISH ══════════════════ -->
+    <div id="finish" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Course clear">
+      <div class="overlay-shade finish-shade"></div>
+      <div class="finish-layout">
+        <div class="glass-card finish-card">
+          <div class="eyebrow"><span class="eyebrow-tag">NICE RUN!</span><span id="finish-eyebrow">COURSE COMPLETE // SURF_COVE</span></div>
+          <div class="finish-head">
+            <div>
+              <h2 class="card-title">SMOOTH<br><span>LANDING!</span></h2>
+              <p class="card-copy" id="finish-sub">Course clear. The sky is yours.</p>
+            </div>
+            <div class="rank-stamp" id="finish-rank-stamp"><small>RANK</small><b id="finish-rank">S</b></div>
+          </div>
+          <div class="finish-time-row">
+            <div class="finish-time"><span>FINAL TIME</span><b id="finish-time">00:00.000</b></div>
+            <div class="record-pill" id="finish-record">NEW PERSONAL BEST</div>
+          </div>
+          <div class="finish-stats">
+            <div><span>PB DELTA</span><b id="finish-delta">—</b></div>
+            <div><span>TOP SPEED</span><b id="finish-top">0 <small>U/S</small></b></div>
+            <div><span>PAR / MEDAL</span><b id="finish-par">00:00.000</b></div>
+          </div>
+          <div class="finish-splits">
+            <div class="finish-splits-head"><span>SPLIT LOG</span><span id="finish-medal-rule">S RANK ≤ 00:00.000</span></div>
+            <div id="finish-split-list" class="finish-split-list"></div>
+          </div>
+          <div class="finish-ghost-note" id="finish-ghost-note">
+            <span>GHOST SAVED</span><p>Your line was recorded locally. Race it on your next run.</p>
+          </div>
+          <div class="finish-actions">
+            <button class="btn btn-primary btn-deploy" id="btn-again">
+              <span class="btn-deploy-copy"><small>ONE MORE RUN</small><strong>RUN IT BACK</strong></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn btn-ghost" id="btn-next"><span>NEXT ROUTE</span></button>
+            <button class="btn btn-ghost btn-sm" id="btn-menu"><span>ROUTE MENU</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SURF SCHOOL ══════════════════ -->
+    <div id="howto" class="overlay modal hidden" role="dialog" aria-modal="true" aria-label="Surf school">
+      <div class="overlay-shade" data-close></div>
+      <div class="glass-card modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-tag">SURF SCHOOL</span><span>LESSON 01 / GLIDE · HOP · SNACK</span></div>
+            <h2 class="card-title">HOW TO <span>SURF &amp; SNACK.</span></h2>
+          </div>
+          <button class="icon-btn" data-close aria-label="Close surf school">✕</button>
+        </div>
+        <div class="manual-grid">
+          <article class="manual-step">
+            <div class="step-num">01</div>
+            <div class="step-art art-approach">
+              <div class="art-ramp left"><i></i><i></i><i></i></div>
+              <div class="art-dot"></div>
+              <div class="art-arrow">→</div>
+            </div>
+            <h3>CARVE THE GLASS</h3>
+            <p>Hold <kbd>W</kbd> off the start pad onto the ribbon. Hold <kbd>A</kbd> on a cyan left-high edge or <kbd>D</kbd> on an orange right-high edge, and keep the camera aimed along the glass so you follow each long curve.</p>
+          </article>
+          <article class="manual-step">
+            <div class="step-num">02</div>
+            <div class="step-art art-strafe">
+              <div class="art-wall left"><span>A</span></div>
+              <div class="art-rider">→</div>
+              <div class="art-wall right"><span>D</span></div>
+            </div>
+            <h3>PUMP THE SPEED</h3>
+            <p>Holding the correct strafe pumps speed along your line. Steer toward the low side to drop and accelerate; steer back toward the wall to climb. Release the strafe and gravity will peel you off.</p>
+          </article>
+          <article class="manual-step">
+            <div class="step-num">03</div>
+            <div class="step-art art-steer">
+              <span class="steer-arrow up">▲ CLIMB</span>
+              <div class="steer-dial"><i></i></div>
+              <span class="steer-arrow down">▼ DROP</span>
+            </div>
+            <h3>HOP THE GAPS</h3>
+            <p>When a ribbon ends, tap <kbd class="wide">SPACE</kbd> to jump to the next one — landing keeps your momentum. Hold <kbd class="wide">SPACE</kbd> to auto-hop every time you touch glass. Aim through the floating rings between ribbons.</p>
+          </article>
+        </div>
+        <div class="manual-extra">
+          <div><b>AUTO-HOP, MOMENTUM &amp; AIR-STRAFE</b><p>Holding <kbd class="wide">SPACE</kbd> makes you hop automatically off every surface you touch. Hops never scrub speed: horizontal momentum carries through the jump, and landing on a ribbon restores your pre-landing speed along the new surface. In the air, hold <kbd>A</kbd> or <kbd>D</kbd> while steering the mouse the same way — air-strafing builds speed before you land.</p></div>
+          <div><b>BANANA TRICKS, COMBOS &amp; STYLE BOOST</b><p>Eight tricks: <kbd>M1</kbd> twirl, <kbd>Q</kbd> peel, <kbd>E</kbd> toss, <kbd>F</kbd> balance, <kbd>G</kbd> backflip, <kbd>C</kbd> shimmy, <kbd>X</kbd> chop, <kbd>R</kbd> rocket. Chain different tricks into combos: <kbd>E</kbd>→<kbd>M1</kbd> SKY SUNDAE, <kbd>F</kbd>→<kbd>E</kbd> CIRCUS ACT, <kbd>G</kbd>→<kbd>F</kbd>→<kbd>G</kbd> DOUBLE FLIP, <kbd>X</kbd>→<kbd>M1</kbd>→<kbd>X</kbd> FRUIT NINJA, <kbd>R</kbd>→<kbd>M1</kbd> ORBIT LAUNCH, <kbd>Q</kbd>→<kbd>F</kbd>→<kbd>M1</kbd> BANANA SPLIT, <kbd>X</kbd>→<kbd>M1</kbd>→<kbd>E</kbd>→<kbd>G</kbd> GRAND SLAM. Tricks fill STYLE — the fuller it is, the bigger your speed multiplier, up to <strong class="boost-hl">×1.85</strong>. Repeating the same trick twice in a row triggers a <strong class="spam-hl">SPAM PENALTY</strong> (−12 STYLE, combo broken). Idle too long and the bar drains.</p></div>
+        </div>
+        <div class="manual-bottom">
+          <div class="manual-keys">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span>
+            <span><kbd class="wide">SPACE</kbd> JUMP / AUTO-HOP</span>
+            <span><kbd class="wide">CTRL</kbd> CROUCH</span>
+            <span><kbd>M1</kbd> TWIRL</span>
+            <span><kbd>Q</kbd> PEEL</span>
+            <span><kbd>E</kbd> TOSS</span>
+            <span><kbd>F</kbd> BALANCE</span>
+            <span><kbd>G</kbd> FLIP</span>
+            <span><kbd>C</kbd> SHIMMY</span>
+            <span><kbd>X</kbd> CHOP</span>
+            <span><kbd>R</kbd> ROCKET</span>
+            <span><kbd class="wide">ENTER</kbd> RESTART</span>
+            <span><kbd>P</kbd> PRACTICE</span>
+            <span><kbd class="wide">ESC</kbd> PAUSE</span>
+          </div>
+          <div class="manual-note"><b>WHY IT WORKS</b><p>Steep glass is never ground: gravity is clipped along the ramp and strafing turns that slide into forward speed. A 128 Hz fixed-tick simulation keeps the line identical on every display.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SETTINGS ══════════════════ -->
+    <div id="settings" class="overlay modal hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="overlay-shade" data-close></div>
+      <div class="glass-card modal-card settings-card">
+        <div class="modal-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-tag">SURFER CONFIG</span><span>PERSONALISE</span></div>
+            <h2 class="card-title">SETTINGS</h2>
+          </div>
+          <button class="icon-btn" data-close aria-label="Close settings">✕</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-group">
+            <h3>CONTROL</h3>
+            <label class="setting-row"><span>Mouse sensitivity <small>CS-style multiplier</small></span><div class="range-wrap"><input type="range" id="set-sens" min="0.3" max="6" step="0.05" /><output id="out-sens"></output></div></label>
+            <label class="setting-row"><span>Field of view <small>Camera FOV</small></span><div class="range-wrap"><input type="range" id="set-fov" min="80" max="120" step="1" /><output id="out-fov"></output></div></label>
+            <label class="switch-row"><span>Invert vertical look <small>Flip mouse Y axis</small></span><input type="checkbox" id="set-invert" class="switch" /></label>
+            <label class="switch-row"><span>Surf hints <small>Strafe and jump prompts</small></span><input type="checkbox" id="set-hints" class="switch" /></label>
+          </div>
+          <div class="setting-group">
+            <h3>AUDIO</h3>
+            <label class="setting-row"><span>Master volume</span><div class="range-wrap"><input type="range" id="set-master" min="0" max="1" step="0.01" /><output id="out-master"></output></div></label>
+            <label class="setting-row"><span>Effects</span><div class="range-wrap"><input type="range" id="set-sfx" min="0" max="1" step="0.01" /><output id="out-sfx"></output></div></label>
+            <label class="setting-row"><span>Sky ambience</span><div class="range-wrap"><input type="range" id="set-ambient" min="0" max="1" step="0.01" /><output id="out-ambient"></output></div></label>
+          </div>
+          <div class="setting-group">
+            <h3>VISUAL FEEDBACK</h3>
+            <label class="switch-row"><span>Speed lines <small>Radial streaks above 750 u/s</small></span><input type="checkbox" id="set-speedlines" class="switch" /></label>
+            <label class="switch-row"><span>View bob &amp; camera kick <small>Subtle motion feedback</small></span><input type="checkbox" id="set-bob" class="switch" /></label>
+            <div class="settings-note"><b>LOCAL RECORDS</b><p>Records, ghosts and settings live in this browser's local storage. Nothing is uploaded.</p></div>
+          </div>
+        </div>
+        <div class="settings-foot">
+          <button class="btn btn-ghost btn-sm" id="btn-reset-settings"><span>RESET DEFAULTS</span></button>
+          <button class="btn btn-primary btn-sm" data-close><span>DONE</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ BOOT ══════════════════ -->
+    <div id="boot" class="screen boot">
+      <div class="boot-inner">
+        <svg class="boot-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 33 L19 8 H33 L25 23 H43 L29 42 H10 Z" fill="currentColor"/></svg>
+        <div class="boot-name">SURF<i>//</i>STRIKE</div>
+        <div class="boot-bar"><i></i></div>
+        <div class="boot-text">FILLING THE SKY...</div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
