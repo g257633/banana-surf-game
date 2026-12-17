@@ -202,6 +202,10 @@ Deno.test('routes wind, climb/dive, space jumps out and get harder in order', ()
     assert(maxGap >= 550, `${id}: should have real gaps (got ${maxGap})`);
     assert(totalGap >= 1800, `${id}: should accumulate real gap distance (got ${totalGap})`);
     assert(map.walls.length >= 1, `${id}: should include at least one glass ring wall`);
+    const finZone = map.zones[map.zones.length - 1];
+    assert(finZone.kind === 'finish', `${id}: last zone should be the finish`);
+    assert(finZone.radius >= 560 && finZone.yTolerance >= 600,
+      `${id}: finish zone must cover the whole hoop (got r=${finZone.radius}, yTol=${finZone.yTolerance})`);
     if (map.index >= 6) {
       assert(gaps.length >= 4, `${id}: advanced routes should have 4+ jumps (got ${gaps.length})`);
       assert(totalGap >= 3500, `${id}: advanced routes should space out their jumps (got ${totalGap})`);

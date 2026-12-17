@@ -142,9 +142,14 @@ class CourseBuilder {
     const st = piece.stations;
     const mid = st[Math.floor(st.length / 2)];
     const kind = opts.start ? 'start' : opts.finish ? 'finish' : 'checkpoint';
-    const radius = opts.zoneRadius ?? Math.min(Math.max(220, Math.min(piece.width, piece.length) * 0.43), 420);
+    const isFinish = kind === 'finish';
+    // Finish zones cover the whole finish hoop volume (wide + tall) so a fast
+    // or airborne surfer passing through the line always finishes the route.
+    const radius = opts.zoneRadius ?? (isFinish
+      ? Math.max(560, Math.min(piece.width, piece.length) * 0.56)
+      : Math.min(Math.max(220, Math.min(piece.width, piece.length) * 0.43), 420));
     const idx = this.zones.length;
-    const label = opts.label || (kind === 'finish' ? 'FINISH' : kind === 'start' ? 'START' : `CHECKPOINT ${String(idx).padStart(2, '0')}`);
+    const label = opts.label || (isFinish ? 'FINISH' : kind === 'start' ? 'START' : `CHECKPOINT ${String(idx).padStart(2, '0')}`);
     const yaw = yawFromDir(Math.cos(mid.h), Math.sin(mid.h));
     const zone = {
       index: idx,
@@ -153,7 +158,7 @@ class CourseBuilder {
       label,
       x: mid.x, y: mid.y, z: mid.z,
       radius,
-      yTolerance: opts.yTolerance ?? 190,
+      yTolerance: opts.yTolerance ?? (isFinish ? 620 : 190),
       heading: mid.h,
       respawn: { x: mid.x, y: mid.y, z: mid.z, yaw },
     };

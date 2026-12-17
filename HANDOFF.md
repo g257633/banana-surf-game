@@ -65,6 +65,7 @@ Route builder facts:
 - `stage()` = straight catch ramp → one banked carve (`turn`, `rise`, ease-out on climbs) → flat launch lip.
 - `twistStage()` = straight catch → two same-direction banked curves → flat lip (used by CORKSCREW and ASCENDANT finish).
 - Gaps use `b.gap(dist, dy, { wall })`; some are step-ups (`dy > 0`). Ring wall hole height is auto-centred on the jump arc using `wall.designSpeed = max(950, dist * 0.9)`.
+- Finish zones are enlarged to cover the whole finish hoop volume (`radius >= 560`, `yTolerance 620`) so fast/boosted/airborne passes through the finish line always trigger the finish.
 - Walls presets: `WALL_STD`, `WALL_WIDE`, `WALL_TITAN`, `RING_A/B/C` (offset ring slalom holes in RINGMASTER).
 - Each map has unique meta: title, codename, difficulty, tagline, description, par, medal thresholds, accent colors, and theme (below).
 
@@ -90,7 +91,7 @@ Key constants:
 
 ### Banana system (`src/weapon.js`, `src/tricks.js`, `src/audio.js`, `src/main.js`)
 - **Floating banana:** no hand, arm or glove meshes; banana floats on its own with slow levitation bob, drift and gentle tumble. Procedural swept geometry, 1024×512 painted skin texture, stem, calyx, dew drops, blue wave sticker, clearcoat material with custom sky env cube.
-- **Peel visual:** partial peel, not a full texture swap. When peeled, the full outer skin hides and is replaced by two yellow skin caps (`makeBananaGeometry(1, 0.78, 1)` stem cap and `makeBananaGeometry(1, 0, 0.18)` blossom cap), an inner cream flesh mesh (`makeBananaGeometry(0.972)`), and five `makePeelStrip(angle)` strips whose vertices morph from hugging the flesh (closed) to flaring outward (open), so peel strips never clip through the banana.
+- **Peel visual:** partial peel with a front cutaway, not a full texture swap. Unpeeled shows the full `skin` mesh. When peeled, `skin` hides and `skinOpen` shows: the same full yellow skin geometry with a cutaway window (`PEEL_WINDOW`: front sector angle π/2 ± 1.08 rad, t 0.27–0.81) revealing the inset cream `flesh` mesh (`makeBananaGeometry(0.972)`), while three `makePeelStrip(angle)` strips (front fan at π/2 ± 0.58 rad) morph from hugging the opening to flaring outward. The wave sticker hides while peeled. Most of the banana stays yellow and peel strips cannot clip through it.
 - **8 keyed tricks** (`TRICKS` in `src/tricks.js`): twirl, peel, toss, balance, flip, shimmy, chop, rocket. `M1/Q/E/F/G/C/X/R`. Each has animation, sound, toast, base gain. New keyed trick interrupts previous. Peel toggles independently.
 - **24 combos** (`COMBO_PATTERNS`), longest suffix wins, matched sequence is consumed so it can't be retriggered without rebuilding. **No combo has the same trick twice in a row.**
   - Examples: `E→M1` SKY SUNDAE, `G→M1` GYRO SPIN, `F→E` CIRCUS ACT, `G→F→G` DOUBLE FLIP, `X→M1→X` FRUIT NINJA, `R→M1` ORBIT LAUNCH, `G→R` LIFTOFF, `R→X` ROCKET CHOP, `Q→R` PEEL & FLY, `E→R→X` APOLLO, `C→R→G` STARSHIP, `E→C→E` JUGGLER, `C→E→C` FULL SHAKE, `M1→F→M1` TWIN SPIN, `Q→F→M1` BANANA SPLIT, `G→E→X` SKY CHEF, `C→G→M1` TORNADO, `X→M1→E→G` GRAND SLAM.

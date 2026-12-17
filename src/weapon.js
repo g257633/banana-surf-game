@@ -202,7 +202,7 @@ function frameAt(t) {
 function radiusAt(t) {
   return Math.max(0.012, BANANA.rMax * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(clamp(t, 0, 1), 0.94))), 0.43));
 }
-function makeBananaGeometry(radialScale = 1, tStart = 0, tEnd = 1) {
+function makeBananaGeometry(radialScale = 1, tStart = 0, tEnd = 1, cutout = null) {
   const N = 72, M = 30;
   const pos = [], uv = [], idx = [];
   const i0 = Math.max(0, Math.floor(tStart * N));
@@ -221,7 +221,13 @@ function makeBananaGeometry(radialScale = 1, tStart = 0, tEnd = 1) {
     }
   }
   for (let i = 0; i < rings; i++) {
+    const tm = (i0 + i + 0.5) / N;
     for (let k = 0; k < M; k++) {
+      if (cutout && tm > cutout.t0 && tm < cutout.t1) {
+        const ang = ((k + 0.5) / M) * TAU;
+        let dAng = Math.abs(((ang - cutout.angle + Math.PI) % TAU + TAU) % TAU - Math.PI);
+        if (dAng < cutout.halfAngle) continue;
+      }
       const a = i * M + k, b = i * M + ((k + 1) % M);
       const c = (i + 1) * M + k, d = (i + 1) * M + ((k + 1) % M);
       idx.push(a, c, b, b, c, d);
@@ -278,7 +284,7 @@ function sweepTube(points, radii, segments = 14, radial = 10) {
  */
 function makePeelStrip(angle) {
   const SEG = 10, COLS = 3;
-  const tAnchor = 0.80, spanT = 0.48;
+  const tAnchor = 0.80, spanT = 0.51;
   const fa = frameAt(tAnchor);
   const ra = radiusAt(tAnchor);
   const cosA = Math.cos(angle), sinA = Math.sin(angle);
@@ -291,7 +297,7 @@ function makePeelStrip(angle) {
   const wAl = Math.hypot(...wA) || 1; wA = wA.map((v) => v / wAl);
   const T = [fa.tx, fa.ty, 0];
   const L = 0.50;
-  const maxHalfW = 0.034;
+  const maxHalfW = 0.029;
   const closed = [], open = [], uv = [], idx = [];
   for (let i = 0; i <= SEG; i++) {
     const s = i / SEG;
@@ -410,13 +416,13 @@ export function createWeapon(renderer) {
 
   const skin = new THREE.Mesh(makeBananaGeometry(1), skinMat);
   banana.add(skin);
-  // When peeled, the whole skin hides and these two end caps + inner flesh show.
-  const skinTop = new THREE.Mesh(makeBananaGeometry(1, 0.78, 1), skinMat);
-  skinTop.visible = false;
-  banana.add(skinTop);
-  const skinBottom = new THREE.Mesh(makeBananaGeometry(1, 0, 0.18), skinMat);
-  skinBottom.visible = false;
-  banana.add(skinBottom);
+  // Peeled state: the same yellow skin, but with a cutaway window on the
+  // front face revealing the cream fruit underneath. Most of the banana
+  // stays yellow — it is only partially peeled.
+  const PEEL_WINDOW = { angle: Math.PI / 2, halfAngle: 1.08, t0: 0.27, t1: 0.81 };
+  const skinOpen = new THREE.Mesh(makeBananaGeometry(1, 0, 1, PEEL_WINDOW), skinMat);
+  skinOpen.visible = false;
+  banana.add(skinOpen);
   const flesh = new THREE.Mesh(makeBananaGeometry(0.972), fleshMat);
   flesh.visible = false;
   banana.add(flesh);
@@ -486,7 +492,7 @@ export function createWeapon(renderer) {
 
   // Peel strips (closed hugging the flesh, folded outward when peeled)
   const peels = [];
-  for (const angle of [0.25, 1.5, 2.75, 4.0, 5.25]) {
+  for (const angle of [Math.PI / 2 - 0.58, Math.PI / 2, Math.PI / 2 + 0.58]) {
     const strip = makePeelStrip(angle);
     const mesh = new THREE.Mesh(strip.geo, peelMat);
     mesh.visible = false;
@@ -557,9 +563,9 @@ export function createWeapon(renderer) {
     // the stem/tip caps stay yellow and the peel strips fold outward.
     const peeledNow = anim.peel > 0.42;
     skin.visible = !peeledNow;
-    skinTop.visible = peeledNow;
-    skinBottom.visible = peeledNow;
+    skinOpen.visible = peeledNow;
     flesh.visible = peeledNow;
+    sticker.visible = !peeledNow;
     for (const peel of peels) {
       const vis = anim.peel > 0.02;
       peel.mesh.visible = vis;
